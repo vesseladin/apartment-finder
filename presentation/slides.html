@@ -88,6 +88,18 @@
   .note p { margin: 0 0 1.2vh; font-size: 2.4vh; } .note p:last-child { margin: 0; }
   ul.plain { margin: 0; padding-left: 2.6vh; } ul.plain li { margin-bottom: 1.4vh; }
 
+  .clip { display: flex; flex-direction: column; align-items: center; }
+  .clip video { max-width: 100%; max-height: 52vh; border-radius: 1vh; border: 1px solid var(--line); background: #000; }
+  .clip .missing { display: none; padding: 6vh 4vw; border: 2px dashed var(--line); border-radius: 1vh; color: var(--muted); font-size: 2.4vh; }
+  .clip.nofile video { display: none; } .clip.nofile .missing { display: block; }
+  .clip .cap { font-size: 2.2vh; color: var(--muted); margin: 1.2vh 0 0; text-align: center; }
+  .picks.small .pick { padding: 1.4vh 1.6vh; } .picks.small .pick .n { font-size: 3vh; } .picks.small .pick b { font-size: 2.4vh; margin: .6vh 0 .3vh; } .picks.small .pick span:not(.n) { font-size: 1.9vh; }
+  .reveal .clip video { max-height: 38vh; }
+  .clip .close { display: none; }
+  .clip.big { position: fixed; inset: 0; z-index: 50; background: #000; justify-content: center; }
+  .clip.big video { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; object-fit: contain; border: 0; border-radius: 0; }
+  .clip.big .cap { display: none; }
+  .clip.big .close { display: block; position: fixed; top: 1.5vh; right: 1.5vw; z-index: 51; font: inherit; font-size: 2.2vh; padding: .6vh 1.2vw; border-radius: 1vh; border: 1px solid #777; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
   .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center;
     padding: 1.6vh 7vw; font-size: 1.9vh; color: var(--muted); }
   .bar button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: .8vh;
@@ -100,7 +112,7 @@
   <div class="kicker">Project 1 · System contracts and AI integration</div>
   <div class="grow">
     <h1>Which of these flats should show up under the filter?</h1>
-    <p class="lead">Four sentences from German listing texts. Hands up: tag on the website, or no tag?</p>
+    <p class="lead">Four sentences from German listing texts. Thumbs up if it should get a tag on the website.</p>
     <div class="vote">
       <button class="sentence"><span class="s"><q>Stellplatz in der hauseigenen Tiefgarage</q><i>Parking space in the building's own underground garage</i></span>
         <span><span class="ask">click to reveal</span><span class="answer"><span class="badge b-yes">yes</span>tag “Stellplatz verfügbar” (parking available)</span></span></button>
@@ -163,18 +175,22 @@
 </section>
 
 <section class="slide">
-  <div class="kicker">Live</div>
-  <h2>Happy path, then a sentence from you.</h2>
+  <div class="kicker">The flow, recorded</div>
+  <h2>End to end: one listing, from input to output.</h2>
   <div class="grow">
-<pre><span class="c"># 1  the whole flow on the example listing, into WordPress</span>
-python app.py --input examples/input_valid.json --destination wordpress --ledger state/demo.json
+    <div class="clip"><video src="media/1_end_to_end.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/1_end_to_end.mp4</code></div><p class="cap">Input text · run: 1 LLM call, 1 write · saved evidence · tags in WordPress · same record again: 0 LLM calls, 0 writes</p></div>
+  </div>
+</section>
 
-<span class="c"># 2  the same again: nothing to do</span>
-python app.py --input examples/input_valid.json --destination wordpress --ledger state/demo.json
-
-<span class="c"># 3  your sentence (mock destination, nothing is written)</span>
-python tools/try_text.py "..."</pre>
-    <p class="hint">Look for: the quote behind every tag · “partly” goes to review · second run makes 0 LLM calls and 0 writes.</p>
+<section class="slide">
+  <div class="kicker">Your prediction</div>
+  <h2>What will it do with this sentence?</h2>
+  <div class="grow">
+    <div class="vote">
+      <button class="sentence"><span class="s"><q>Echtholzparkett, Stellplatz auf Anfrage, Baujahr 1905.</q><i>Real-wood parquet, parking space on request, built in 1905.</i></span>
+        <span><span class="ask">which tags? then click</span><span class="answer">play the recording below</span></span></button>
+    </div>
+    <div class="clip"><video src="media/2_try_sentence.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/2_try_sentence.mp4</code></div><p class="cap">What the LLM said, and what the code let through</p></div>
   </div>
 </section>
 
@@ -182,22 +198,19 @@ python tools/try_text.py "..."</pre>
   <div class="kicker">Failure case</div>
   <h2>Pick one. What should the system do?</h2>
   <div class="grow">
-    <div class="picks">
+    <div class="picks small">
       <button class="pick" data-r="r1"><span class="n">1</span><b>Bad input</b><span>The source sends the area as the text “ca. 85 qm” instead of a number.</span></button>
       <button class="pick" data-r="r2"><span class="n">2</span><b>The LLM makes things up</b><span>It claims features with quotes that are not in the text.</span></button>
       <button class="pick" data-r="r3"><span class="n">3</span><b>WordPress is down</b><span>The destination answers every call with HTTP 503.</span></button>
     </div>
     <div class="reveal" id="r1">
-<pre>python app.py --input examples/input_invalid.json --destination mock</pre>
-      <p>Expected: <code>rejected_input [wrong_type]</code>. No LLM call, no write. Costs nothing.</p>
+      <div class="clip"><video src="media/3_fail_bad_input.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/3_fail_bad_input.mp4</code></div><p class="cap">Expected: <code>rejected_input [wrong_type]</code>. No LLM call, no write. Costs nothing.</p></div>
     </div>
     <div class="reveal" id="r2">
-<pre>python tools/try_text.py "Helle Wohnung mit Balkon und Einbauküche." --llm-replay examples/llm_response.json</pre>
-      <p>Expected: every claim fails the quote check (<code>quote_not_found</code>). Tags: none.</p>
+      <div class="clip"><video src="media/4_fail_invented_quotes.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/4_fail_invented_quotes.mp4</code></div><p class="cap">Expected: every claim fails the quote check. Tags: none.</p></div>
     </div>
     <div class="reveal" id="r3">
-<pre>python app.py --input examples/input_valid.json --llm-replay examples/llm_response.json --mock-fail-status 503 --ledger state/demo_fail.json</pre>
-      <p>Expected: <code>destination_error [HTTP 503]</code>. Not marked as done, so the next run tries again.</p>
+      <div class="clip"><video src="media/5_fail_wordpress_down.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/5_fail_wordpress_down.mp4</code></div><p class="cap">Expected: <code>destination_error [HTTP 503]</code>. Not marked as done, so the next run tries again.</p></div>
     </div>
   </div>
 </section>
@@ -242,13 +255,26 @@ python tools/try_text.py "..."</pre>
 
 <div class="bar">
   <span id="pos"></span>
-  <span>← → to move · click to reveal<button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button></span>
+  <span>← → to move · click to reveal or play<button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button></span>
 </div>
 
 <script>
   const slides = [...document.querySelectorAll(".slide")];
   let i = 0;
+  document.querySelectorAll(".clip video").forEach(v => {
+    v.addEventListener("error", () => v.parentElement.classList.add("nofile"));
+    v.addEventListener("play", () => v.parentElement.classList.add("big"));
+    const c = document.createElement("button");
+    c.className = "close"; c.textContent = "Back to slide (Esc)";
+    c.onclick = stopVideos;
+    v.parentElement.appendChild(c);
+  });
+  function stopVideos() {
+    document.querySelectorAll("video").forEach(v => v.pause());
+    document.querySelectorAll(".clip.big").forEach(c => c.classList.remove("big"));
+  }
   function show(n) {
+    stopVideos();
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle("on", k === i));
     document.getElementById("pos").textContent = (i + 1) + " / " + slides.length;
@@ -257,11 +283,13 @@ python tools/try_text.py "..."</pre>
   document.getElementById("prev").onclick = () => show(i - 1);
   document.getElementById("next").onclick = () => show(i + 1);
   document.addEventListener("keydown", e => {
+    if (e.key === "Escape") stopVideos();
     if (["ArrowRight", "PageDown"].includes(e.key)) show(i + 1);
     if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
   });
   document.querySelectorAll(".sentence").forEach(b => b.onclick = () => b.classList.toggle("open"));
   document.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+    stopVideos();
     document.querySelectorAll(".pick").forEach(p => p.classList.toggle("open", p === b));
     document.querySelectorAll(".reveal").forEach(r => r.classList.toggle("on", r.id === b.dataset.r));
   });
