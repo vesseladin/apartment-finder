@@ -6,104 +6,192 @@
 <title>Apartment finder features</title>
 <style>
   :root {
-    --bg: #f6f4ef; --ink: #1d2327; --muted: #5d676e; --line: #d9d4c7; --card: #ffffff;
-    --accent: #1f5f8b; --yes: #1e7a4c; --partly: #a86400; --no: #a3312b; --code: #20262b;
+    --bg: #0a111e; --card: #131d31; --card2: #18243c; --line: rgba(255,255,255,.11); --ink: #eef3f9; --muted: #9dabc0;
+    --accent: #5eead4; --accent2: #60a5fa; --yes: #34d399; --partly: #fbbf24; --no: #f87171;
+    --shadow: 0 1.4vh 4vh rgba(0,0,0,.45);
+    --ease: cubic-bezier(.2,.7,.2,1);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
-    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
-  .slide { display: none; height: 100vh; padding: 5vh 7vw 9vh; flex-direction: column; }
+  html, body { margin: 0; height: 100%; color: var(--ink); overflow: hidden;
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(65vw 70vh at 92% -12%, rgba(96,165,250,.22), transparent 62%),
+      radial-gradient(55vw 60vh at -8% 112%, rgba(94,234,212,.16), transparent 62%),
+      var(--bg); }
+  .slide { display: none; height: 100vh; padding: 7vh 7vw 10vh; flex-direction: column; }
   .slide.on { display: flex; }
-  .kicker { font-size: 2.1vh; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
-  h1 { font-size: 6.2vh; line-height: 1.12; margin: 1.5vh 0 2vh; font-weight: 650; max-width: 26ch; }
-  h2 { font-size: 4.6vh; line-height: 1.15; margin: 1.2vh 0 3vh; font-weight: 650; }
+  .kicker { display: flex; align-items: center; gap: 1vw; font-size: 1.9vh; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; }
+  .kicker::before { content: ""; width: 2.6vw; height: .45vh; border-radius: 1vh; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  h1 { font-size: 7vh; line-height: 1.08; margin: 1.5vh 0 2vh; font-weight: 700; letter-spacing: -.02em; max-width: 22ch; }
+  h1 em, .punch em { font-style: normal; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: 4.8vh; line-height: 1.15; margin: 1.2vh 0 2vh; font-weight: 700; letter-spacing: -.012em; text-wrap: balance; }
   p, li, td, th { font-size: 2.7vh; line-height: 1.45; }
   .lead { font-size: 3.1vh; color: var(--muted); max-width: 48ch; margin: 0 0 3vh; }
   .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .hint { font-size: 2vh; color: var(--muted); margin-top: 2vh; }
   code, .mono { font-family: Consolas, "Cascadia Mono", Menlo, monospace; }
-  pre { background: var(--code); color: #e8edf0; padding: 2vh 2.4vh; border-radius: 1vh; font-size: 2.25vh;
-    line-height: 1.5; margin: 1vh 0 0; white-space: pre-wrap; word-break: break-word; }
-  pre .c { color: #8fa3b0; }
+  code { color: var(--accent); background: rgba(94,234,212,.09); padding: .1vh .6vh; border-radius: .6vh; font-size: .92em; }
+
+  /* shared card look */
+  .box, .sentence, .pick, .stat, .tagkey, .note, table { background: linear-gradient(180deg, var(--card2), var(--card));
+    border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .box, .sentence, .pick, .stat, .tagkey { border-radius: 1.8vh; }
+
+  /* entrance motion */
+  @keyframes rise { from { opacity: 0; transform: translateY(2.6vh); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.85); } 60% { transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+  .slide.on > .kicker, .slide.on > h2, .slide.on h1, .slide.on .lead, .slide.on .legend, .slide.on .clip, .slide.on table,
+  .slide.on .under, .slide.on .punch,
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > * { animation: rise .6s var(--ease) both; }
+  .slide.on > h2, .slide.on h1 { animation-delay: .06s; }
+  .slide.on .lead { animation-delay: .14s; }
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > :nth-child(1) { animation-delay: .20s; }
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > :nth-child(2) { animation-delay: .28s; }
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > :nth-child(3) { animation-delay: .36s; }
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > :nth-child(4) { animation-delay: .44s; }
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > :nth-child(5) { animation-delay: .52s; }
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > :nth-child(6) { animation-delay: .60s; }
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > :nth-child(7) { animation-delay: .68s; }
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > :nth-child(8) { animation-delay: .76s; }
+  .slide.on :is(.vote, .flow, .three, .picks, .stats, .limits) > :nth-child(9) { animation-delay: .84s; }
+  .slide.on .clip { animation-delay: .25s; }
+  .slide.on .legend, .slide.on table { animation-delay: .7s; }
+  .slide.on .under { animation-delay: .85s; }
+  .slide.on .punch { animation-delay: .75s; }
+  .slide.on .clip.big { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .slide.on * { animation: none !important; } }
 
   /* vote */
   .vote { display: grid; gap: 1.6vh; }
-  .sentence { display: grid; grid-template-columns: 1fr 30vw; align-items: center; gap: 2vw; background: var(--card);
-    border: 1px solid var(--line); border-radius: 1.2vh; padding: 2vh 2.4vh; cursor: pointer; text-align: left;
-    font: inherit; color: inherit; width: 100%; }
+  .sentence { display: grid; grid-template-columns: 1fr 30vw; align-items: center; gap: 2vw; padding: 2vh 2.4vh; cursor: pointer;
+    text-align: left; font: inherit; color: inherit; width: 100%; transition: border-color .2s; }
+  .sentence:hover, .pick:hover { border-color: var(--accent); }
   .sentence:focus-visible, .pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .sentence q { font-size: 3.2vh; font-weight: 600; quotes: "„" "“"; }
   .sentence .s { display: flex; flex-direction: column; gap: .5vh; }
   .sentence i { font-size: 2.2vh; color: var(--muted); font-style: normal; }
-  .sentence .answer { visibility: hidden; font-size: 2.4vh; }
-  .sentence.open .answer { visibility: visible; }
-  .sentence .ask { font-size: 2.2vh; color: var(--muted); }
+  .sentence .answer { display: none; font-size: 2.4vh; }
+  .sentence.open .answer { display: inline-block; animation: pop .4s var(--ease) both; }
+  .sentence .ask { font-size: 2vh; color: var(--muted); border: 1px dashed var(--line); border-radius: 10vh; padding: .5vh 1.6vh; }
   .sentence.open .ask { display: none; }
-  .badge { display: inline-block; padding: .3vh 1.2vh; border-radius: 10vh; color: #fff; font-weight: 600; font-size: 2.2vh; margin-right: .8vw; }
+  .badge { display: inline-block; padding: .3vh 1.3vh; border-radius: 10vh; color: #08111d; font-weight: 700; font-size: 2.2vh; margin-right: .8vw; }
   .b-yes { background: var(--yes); } .b-partly { background: var(--partly); } .b-no { background: var(--no); }
 
   /* flow */
-  .flow { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1fr auto 1.25fr auto 1fr; align-items: stretch; gap: 1vw; }
-  .box { background: var(--card); border: 1px solid var(--line); border-radius: 1.2vh; padding: 2vh 1.6vh; display: flex; flex-direction: column; }
+  .flow { position: relative; display: grid; grid-template-columns: 1fr auto 1.25fr auto 1fr auto 1.25fr auto 1fr; align-items: stretch; gap: 1vw; }
+  .flow::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; z-index: 0;
+    background: linear-gradient(90deg, transparent, rgba(94,234,212,.55) 12%, rgba(96,165,250,.55) 88%, transparent); }
+  .flow::after { content: ""; position: absolute; top: calc(50% - .8vh); width: 1.6vh; height: 1.6vh; border-radius: 50%; z-index: 0;
+    background: #fff; box-shadow: 0 0 1.2vh .4vh var(--accent), 0 0 4vh 1vh rgba(94,234,212,.5); animation: travel 5.5s linear 1s infinite both; }
+  @keyframes travel { 0% { left: 0; opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { left: calc(100% - 1.6vh); opacity: 0; } }
+  .box { position: relative; z-index: 1; padding: 2vh 1.6vh; display: flex; flex-direction: column; }
   .box b { font-size: 2.6vh; margin-bottom: 1vh; }
   .box span { font-size: 2.1vh; line-height: 1.4; color: var(--muted); }
-  .box.ours { border: 2px solid var(--accent); }
-  .box.ext { border-style: dashed; border-width: 2px; border-color: var(--partly); }
-  .arrow { align-self: center; font-size: 3.4vh; color: var(--muted); }
-  .legend { display: flex; gap: 3vw; margin-top: 3vh; font-size: 2.2vh; color: var(--muted); flex-wrap: wrap; }
+  .box.ours { border: 2px solid var(--accent2); background: linear-gradient(180deg, #1a2c4d, #14213a); }
+  .box.ext { border: 2px dashed var(--partly); background: linear-gradient(180deg, #2c2413, #1d1a14); }
+  .slide.on .flow > .box.ext { animation: rise .6s var(--ease) .52s both, glow 2.6s ease-in-out 1.4s infinite; }
+  @keyframes glow { 0%, 100% { box-shadow: var(--shadow); } 50% { box-shadow: var(--shadow), 0 0 4.5vh rgba(251,191,36,.4); } }
+  .arrow { align-self: center; font-size: 3vh; color: transparent; width: 1.2vw; }
+  .legend { display: flex; gap: 3vw; margin-top: 3.5vh; font-size: 2.2vh; color: var(--muted); flex-wrap: wrap; }
   .sw { display: inline-block; width: 2.4vh; height: 1.6vh; border-radius: .4vh; vertical-align: middle; margin-right: .6vw; background: var(--card); }
-  .sw.ours { border: 2px solid var(--accent); } .sw.ext { border: 2px dashed var(--partly); } .sw.plain { border: 1px solid var(--line); }
+  .sw.ours { border: 2px solid var(--accent2); } .sw.ext { border: 2px dashed var(--partly); } .sw.plain { border: 1px solid var(--line); }
 
   /* contracts */
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; }
-  .three .box b { color: var(--accent); }
+  .three .box b { color: var(--accent); font-size: 2.9vh; }
   .three ul { margin: 0; padding-left: 2.2vh; }
-  .three li { font-size: 2.3vh; margin-bottom: .8vh; }
-  .punch { margin-top: 3.5vh; font-size: 3.6vh; font-weight: 650; }
-  .punch em { font-style: normal; color: var(--accent); }
+  .three li { font-size: 2.3vh; margin-bottom: .8vh; color: #d5deea; }
+  .three li::marker { color: var(--accent2); }
+  .punch { margin: 3vh 0 0; font-size: 4vh; font-weight: 700; letter-spacing: -.01em; padding: 2.6vh 3.2vh; border-radius: 1.8vh;
+    border: 2px solid transparent; box-shadow: var(--shadow), 0 0 6vh rgba(94,234,212,.12);
+    background: linear-gradient(#111a2c, #111a2c) padding-box, linear-gradient(90deg, var(--accent), var(--accent2)) border-box; }
 
   /* failure picker */
   .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; }
-  .pick { background: var(--card); border: 1px solid var(--line); border-radius: 1.2vh; padding: 2.4vh 2vh; cursor: pointer;
-    text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; }
-  .pick .n { font-size: 5vh; font-weight: 700; color: var(--accent); line-height: 1; }
-  .pick b { font-size: 3vh; margin: 1.2vh 0 .8vh; }
-  .pick span { font-size: 2.2vh; color: var(--muted); line-height: 1.4; }
-  .pick.open { border: 2px solid var(--accent); }
+  .pick { padding: 1.4vh 1.6vh; cursor: pointer; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column;
+    transition: border-color .2s; }
+  .pick .n, .limits .n { display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #08111d; font-weight: 800; line-height: 1; font-size: 2.4vh; }
+  .pick b { font-size: 2.5vh; margin: .8vh 0 .3vh; }
+  .pick span:not(.n) { font-size: 1.95vh; color: var(--muted); line-height: 1.4; }
+  .pick.open { border-color: var(--accent); box-shadow: var(--shadow), 0 0 0 .3vh rgba(94,234,212,.25), 0 0 5vh rgba(94,234,212,.18); }
   .reveal { display: none; margin-top: 2.5vh; }
   .reveal.on { display: block; }
-  .reveal p { margin: 1.4vh 0 0; }
 
   /* results */
-  table { border-collapse: collapse; width: 100%; background: var(--card); border-radius: 1.2vh; overflow: hidden; }
-  th, td { text-align: left; padding: 1.5vh 2vh; border-bottom: 1px solid var(--line); }
-  th { font-size: 2.1vh; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
-  td.num { font-variant-numeric: tabular-nums; font-weight: 650; }
-  tr:last-child td { border-bottom: 0; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 1.6vw; margin-bottom: 2vh; }
+  .stat { padding: 1.8vh 2vh; }
+  .stat .big { font-size: 6vh; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .stat .lbl { display: block; font-size: 2.2vh; color: var(--muted); line-height: 1.35; margin-top: .4vh; }
+  .meter { position: relative; height: 1vh; border-radius: 1vh; background: rgba(255,255,255,.09); margin-top: 3.4vh; }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v); border-radius: 1vh; background: currentColor; }
+  .slide.on .meter i { animation: fill 1.2s var(--ease) .5s both; }
+  @keyframes fill { from { width: 0; } to { width: var(--v); } }
+  .meter u { position: absolute; left: var(--t); top: -.7vh; bottom: -.7vh; width: 2px; background: #fff; }
+  .meter u::after { content: "target"; position: absolute; top: -2.3vh; left: 50%; transform: translateX(-50%); font-size: 1.4vh;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
   .ok { color: var(--yes); } .edge { color: var(--partly); }
-  .under { font-size: 2.2vh; color: var(--muted); margin: 1.6vh 0 0; }
-  td small { font-weight: 400; color: var(--muted); font-size: 1.9vh; white-space: nowrap; }
-  .cols { display: grid; grid-template-columns: 2.2fr 1fr; gap: 3vw; align-items: start; }
-  .note { background: var(--card); border-left: .6vh solid var(--accent); padding: 2vh 2.2vh; border-radius: 0 1.2vh 1.2vh 0; }
-  .note p { margin: 0 0 1.2vh; font-size: 2.4vh; } .note p:last-child { margin: 0; }
-  ul.plain { margin: 0; padding-left: 2.6vh; } ul.plain li { margin-bottom: 1.4vh; }
+  .note { border-left: .6vh solid var(--accent); padding: 1.8vh 2.2vh; border-radius: 0 1.8vh 1.8vh 0; }
+  .note p { margin: 0 0 .9vh; font-size: 2.15vh; } .note p:last-child { margin: 0; }
+  .note b { color: var(--accent); }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; border-radius: 1.8vh; overflow: hidden; }
+  th, td { text-align: left; padding: .9vh 1.6vh; border-bottom: 1px solid var(--line); font-size: 2vh; line-height: 1.3; }
+  th { font-size: 1.65vh; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  td small { font-weight: 400; color: var(--muted); font-size: 1.7vh; white-space: nowrap; }
+  .under { font-size: 2.1vh; color: var(--muted); margin: 1.6vh 0 0; }
 
+  /* limits */
+  .limits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; }
+  .limits .box { padding: 2.6vh 2.2vh; }
+  .limits .n { margin-bottom: 1.4vh; }
+  .limits .box b { font-size: 2.9vh; line-height: 1.25; }
+  .limits .box span:not(.n) { font-size: 2.5vh; }
+
+  /* recordings */
   .clip { display: flex; flex-direction: column; align-items: center; }
-  .clip video { max-width: 100%; max-height: 52vh; border-radius: 1vh; border: 1px solid var(--line); background: #000; }
-  .clip .missing { display: none; padding: 6vh 4vw; border: 2px dashed var(--line); border-radius: 1vh; color: var(--muted); font-size: 2.4vh; }
-  .clip.nofile video { display: none; } .clip.nofile .missing { display: block; }
-  .clip .cap { font-size: 2.2vh; color: var(--muted); margin: 1.2vh 0 0; text-align: center; }
-  .picks.small .pick { padding: 1.4vh 1.6vh; } .picks.small .pick .n { font-size: 3vh; } .picks.small .pick b { font-size: 2.4vh; margin: .6vh 0 .3vh; } .picks.small .pick span:not(.n) { font-size: 1.9vh; }
+  .clip video { max-width: 100%; max-height: 55vh; border-radius: 1.6vh; background: #000;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 3vh 8vh rgba(0,0,0,.65), 0 0 10vh rgba(94,234,212,.16); }
+  .vote + .clip { margin-top: 3vh; }
+  .vote + .clip video { max-height: 44vh; }
   .reveal .clip video { max-height: 38vh; }
+  .clip .missing { display: none; padding: 6vh 4vw; border: 2px dashed var(--line); border-radius: 1.6vh; color: var(--muted); font-size: 2.4vh; }
+  .clip.nofile video { display: none; } .clip.nofile .missing { display: block; }
+  .clip .cap { font-size: 2.2vh; color: var(--muted); margin: 1.8vh 0 0; text-align: center; }
   .clip .close { display: none; }
   .clip.big { position: fixed; inset: 0; z-index: 50; background: #000; justify-content: center; }
-  .clip.big video { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; object-fit: contain; border: 0; border-radius: 0; }
+  .clip.big video { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; object-fit: contain; border-radius: 0; box-shadow: none; }
   .clip.big .cap { display: none; }
-  .clip.big .close { display: block; position: fixed; top: 1.5vh; right: 1.5vw; z-index: 51; font: inherit; font-size: 2.2vh; padding: .6vh 1.2vw; border-radius: 1vh; border: 1px solid #777; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
+  .clip.big .close { display: block; position: fixed; top: 1.5vh; right: 1.5vw; z-index: 51; font: inherit; font-size: 2.2vh; padding: .6vh 1.2vw;
+    border-radius: 10vh; border: 1px solid #777; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; }
+  .steps { display: flex; gap: .8vw; flex-wrap: wrap; justify-content: center; margin: 0 0 2vh; padding: 0; list-style: none; }
+  .steps li { font-size: 2vh; line-height: 1.3; padding: .5vh 1.5vh; border-radius: 10vh; border: 1px solid var(--line); color: var(--muted);
+    background: rgba(255,255,255,.04); transition: background .25s, color .25s, box-shadow .25s; }
+  .steps li.now { background: linear-gradient(90deg, var(--accent), var(--accent2)); border-color: transparent; color: #08111d; font-weight: 700;
+    box-shadow: 0 0 2.5vh rgba(94,234,212,.45); }
+  .steps.bigonly { display: none; }
+  .clip.big .steps { display: flex; position: fixed; top: 1.2vh; left: 1.5vw; right: 17vw; z-index: 51; justify-content: flex-start; margin: 0; }
+  .clip.big .steps li { font-size: 2.4vh; background: rgba(8,14,24,.85); color: #c9d4e3; border-color: #556; }
+  .clip.big .steps li.now { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #08111d; border-color: transparent; }
+  .tagkey { display: none; padding: 1.8vh 2vh; }
+  .tagkey b { display: block; font-size: 1.8vh; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 1vh; }
+  .tagkey dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: .7vh 1.4vw; font-size: 2.2vh; line-height: 1.3; }
+  .tagkey dt { font-weight: 600; } .tagkey dd { margin: 0; color: var(--muted); }
+  .clip.big .tagkey.show { display: block; position: fixed; left: 6vw; bottom: 10vh; z-index: 51; animation: pop .35s var(--ease) both;
+    box-shadow: 0 2vh 6vh rgba(0,0,0,.6); }
+
+  /* frame */
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: .7vh; z-index: 10; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 2vh rgba(94,234,212,.6); transition: width .45s var(--ease); }
   .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center;
-    padding: 1.6vh 7vw; font-size: 1.9vh; color: var(--muted); }
-  .bar button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: .8vh;
-    padding: .6vh 1.4vh; cursor: pointer; margin-left: .6vw; }
+    padding: 2vh 7vw; font-size: 1.8vh; letter-spacing: .05em; color: var(--muted); }
+  .bar .brand { font-weight: 600; color: var(--ink); margin-right: 1.2vw; }
+  .bar button { font: inherit; color: var(--ink); background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 50%;
+    width: 4.2vh; height: 4.2vh; padding: 0; cursor: pointer; margin-left: .6vw; }
+  .bar button:hover { border-color: var(--accent); color: var(--accent); }
 </style>
 </head>
 <body>
@@ -111,7 +199,7 @@
 <section class="slide on">
   <div class="kicker">Project 1 · System contracts and AI integration</div>
   <div class="grow">
-    <h1>Which of these flats should show up under the filter?</h1>
+    <h1>Which of these flats should show up <em>under the filter?</em></h1>
     <p class="lead">Four sentences from German listing texts. Thumbs up if it should get a tag on the website.</p>
     <div class="vote">
       <button class="sentence"><span class="s"><q>Stellplatz in der hauseigenen Tiefgarage</q><i>Parking space in the building's own underground garage</i></span>
@@ -178,7 +266,16 @@
   <div class="kicker">The flow, recorded</div>
   <h2>End to end: one listing, from input to output.</h2>
   <div class="grow">
-    <div class="clip"><video src="media/1_end_to_end.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/1_end_to_end.mp4</code></div><p class="cap">Input text · run: 1 LLM call, 1 write · saved evidence · tags in WordPress · same record again: 0 LLM calls, 0 writes</p></div>
+    <div class="clip" data-steps="0:Input|7:Run|19.5:Evidence|30:WordPress|35.5:Same record again" data-key="30-35.5"><video src="media/1_end_to_end.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/1_end_to_end.mp4</code></div><p class="cap">One invented listing · 1 LLM call, 1 write · the same record again costs nothing</p>
+      <aside class="tagkey"><b>The six tags, in English</b><dl>
+        <dt>Bodengleiche Dusche</dt><dd>level-access shower</dd>
+        <dt>Dreifachverglasung</dt><dd>triple glazing</dd>
+        <dt>Fußbodenheizung</dt><dd>underfloor heating</dd>
+        <dt>Gegensprechanlage</dt><dd>intercom</dd>
+        <dt>Gemeinschaftliche Außenfläche</dt><dd>shared outdoor area</dd>
+        <dt>Parkett</dt><dd>parquet</dd>
+      </dl></aside>
+    </div>
   </div>
 </section>
 
@@ -190,7 +287,7 @@
       <button class="sentence"><span class="s"><q>Echtholzparkett, Stellplatz auf Anfrage, Baujahr 1905.</q><i>Real-wood parquet, parking space on request, built in 1905.</i></span>
         <span><span class="ask">which tags? then click</span><span class="answer">play the recording below</span></span></button>
     </div>
-    <div class="clip"><video src="media/2_try_sentence.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/2_try_sentence.mp4</code></div><p class="cap">What the LLM said, and what the code let through</p></div>
+    <div class="clip" data-label="The sentence goes in · what the LLM said · what the code lets through"><video src="media/2_try_sentence.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/2_try_sentence.mp4</code></div><p class="cap">What the LLM said, and what the code let through</p></div>
   </div>
 </section>
 
@@ -204,38 +301,37 @@
       <button class="pick" data-r="r3"><span class="n">3</span><b>WordPress is down</b><span>The destination answers every call with HTTP 503.</span></button>
     </div>
     <div class="reveal" id="r1">
-      <div class="clip"><video src="media/3_fail_bad_input.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/3_fail_bad_input.mp4</code></div><p class="cap">Expected: <code>rejected_input [wrong_type]</code>. No LLM call, no write. Costs nothing.</p></div>
+      <div class="clip" data-label="Bad input · rejected before the LLM is called"><video src="media/3_fail_bad_input.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/3_fail_bad_input.mp4</code></div><p class="cap">Expected: <code>rejected_input [wrong_type]</code>. No LLM call, no write. Costs nothing.</p></div>
     </div>
     <div class="reveal" id="r2">
-      <div class="clip"><video src="media/4_fail_invented_quotes.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/4_fail_invented_quotes.mp4</code></div><p class="cap">Expected: every claim fails the quote check. Tags: none.</p></div>
+      <div class="clip" data-label="Invented quotes · every claim fails the check · no tags"><video src="media/4_fail_invented_quotes.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/4_fail_invented_quotes.mp4</code></div><p class="cap">Expected: every claim fails the quote check. Tags: none.</p></div>
     </div>
     <div class="reveal" id="r3">
-      <div class="clip"><video src="media/5_fail_wordpress_down.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/5_fail_wordpress_down.mp4</code></div><p class="cap">Expected: <code>destination_error [HTTP 503]</code>. Not marked as done, so the next run tries again.</p></div>
+      <div class="clip" data-label="WordPress is down · error reported, nothing marked as done"><video src="media/5_fail_wordpress_down.mp4" controls muted playsinline preload="auto"></video><div class="missing">Recording not added yet: <code>presentation/media/5_fail_wordpress_down.mp4</code></div><p class="cap">Expected: <code>destination_error [HTTP 503]</code>. Not marked as done, so the next run tries again.</p></div>
     </div>
   </div>
 </section>
 
 <section class="slide">
-  <div class="kicker">Does it work? One decision</div>
-  <h2>Checked against a hand-made answer sheet.</h2>
+  <div class="kicker">Does it work?</div>
+  <h2>On 17 texts it had never seen: every tag right, 16 of 20 features found.</h2>
   <div class="grow">
-    <div class="cols">
-      <div>
-      <table>
-        <tr><th>Criterion</th><th>Target</th><th>20 tuning texts<br>gpt-4o</th><th>17 unseen texts<br>gpt-4o, run twice</th><th>17 unseen texts<br>gpt-4o-mini</th></tr>
-        <tr><td>Tags that are right</td><td>≥ 95%</td><td class="num ok">98.0% <small>(49 of 50)</small></td><td class="num ok">100% <small>(16 of 16)</small></td><td class="num ok">100% <small>(16 of 16)</small></td></tr>
-        <tr><td>Features found</td><td>≥ 80%</td><td class="num ok">94.2% <small>(49 of 52)</small></td><td class="num edge">80.0% <small>(16 of 20)</small></td><td class="num edge">80.0% <small>(16 of 20)</small></td></tr>
-        <tr><td>Restricted statement tagged as yes</td><td>0</td><td class="num ok">0</td><td class="num">0</td><td class="num">0</td></tr>
-        <tr><td>Claims removed by the quote check</td><td>–</td><td class="num">0</td><td class="num">1</td><td class="num">3</td></tr>
-      </table>
-      <p class="under">Second gpt-4o run: the same 16 tags, 202 of 204 answers identical. Also caught: one real record without a title, rejected before any LLM call.</p>
-      </div>
+    <div class="stats">
+      <div class="stat ok"><div class="big"><span data-count="16">16</span> of 16</div><span class="lbl">tags written were right</span><div class="meter"><i style="--v:100%"></i><u style="--t:95%"></u></div></div>
+      <div class="stat edge"><div class="big"><span data-count="16">16</span> of 20</div><span class="lbl">features in the texts were found</span><div class="meter"><i style="--v:80%"></i><u style="--t:80%"></u></div></div>
       <div class="note">
         <p><b>Decision from agents.md:</b> a tag is written only if the LLM’s quote is found word for word in the text.</p>
         <p>A wrong tag sends a buyer to the wrong flat. A missed tag only hides a flat from one filter. So the system is built to miss rather than to invent.</p>
-        <p>Seen in the numbers: the cheaper model misquoted three times, and all three were stopped.</p>
       </div>
     </div>
+    <table>
+      <tr><th>Checked against a hand-made answer sheet</th><th>Target</th><th>20 tuning texts<br>gpt-4o</th><th>17 unseen texts<br>gpt-4o, run twice</th><th>17 unseen texts<br>gpt-4o-mini</th></tr>
+      <tr><td>Tags that are right</td><td>≥ 95%</td><td class="num ok">98.0% <small>(49 of 50)</small></td><td class="num ok">100% <small>(16 of 16)</small></td><td class="num ok">100% <small>(16 of 16)</small></td></tr>
+      <tr><td>Features found</td><td>≥ 80%</td><td class="num ok">94.2% <small>(49 of 52)</small></td><td class="num edge">80.0% <small>(16 of 20)</small></td><td class="num edge">80.0% <small>(16 of 20)</small></td></tr>
+      <tr><td>“Partly” or “on request” tagged as yes</td><td>0</td><td class="num ok">0</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td>Claims stopped by the quote check</td><td>–</td><td class="num">0</td><td class="num">1</td><td class="num">3</td></tr>
+    </table>
+    <p class="under">Second gpt-4o run: the same 16 tags, 202 of 204 answers identical.</p>
   </div>
 </section>
 
@@ -243,19 +339,19 @@
   <div class="kicker">Honest limits</div>
   <h2>What I would not claim yet.</h2>
   <div class="grow">
-    <ul class="plain">
-      <li><b>Stability is checked only twice.</b> Two runs on the unseen texts wrote the same 16 tags; 2 of 204 answers differed, neither affecting a tag. On the first set, one parking sentence flipped between runs.</li>
-      <li><b>The cheaper model is not settled.</b> gpt-4o-mini reached the same 100% and 80% on the unseen texts, but lost three correct features by not quoting word for word. One run each.</li>
-      <li><b>Recall on new texts is exactly at the target.</b> 16 of 20: one more miss and it fails.</li>
-      <li><b>Sheet and review come from the same reader.</b> A second person would make the numbers stronger.</li>
-      <li><b>Local test site only.</b> Going live needs the agency’s sign-off and a person reviewing the “partly” cases.</li>
-    </ul>
+    <div class="limits">
+      <div class="box"><span class="n">1</span><b>Exactly at the target</b><span>Features found: 16 of 20 on new texts. One more miss and it fails.</span></div>
+      <div class="box"><span class="n">2</span><b>A small test by one reader</b><span>17 new texts, two runs, one run of the cheaper model. Answer sheet and review come from the same person.</span></div>
+      <div class="box"><span class="n">3</span><b>Local test site only</b><span>Going live needs the agency’s sign-off and a person reviewing the “partly” cases.</span></div>
+    </div>
+    <p class="punch">The LLM <em>proposes</em>. The code <em>decides</em> what is written.</p>
   </div>
 </section>
 
+<div class="progress"><i id="prog"></i></div>
 <div class="bar">
-  <span id="pos"></span>
-  <span>← → to move · click to reveal or play<button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button></span>
+  <span><span class="brand">Apartment finder features</span><span id="pos"></span></span>
+  <span><button id="prev" aria-label="Previous slide" title="Previous slide (left arrow)">←</button><button id="next" aria-label="Next slide" title="Next slide (right arrow)">→</button></span>
 </div>
 
 <script>
@@ -268,6 +364,33 @@
     c.className = "close"; c.textContent = "Back to slide (Esc)";
     c.onclick = stopVideos;
     v.parentElement.appendChild(c);
+    const clip = v.parentElement;
+    const steps = clip.dataset.steps
+      ? clip.dataset.steps.split("|").map(x => [parseFloat(x), x.slice(x.indexOf(":") + 1)])
+      : null;
+    const ul = document.createElement("ul");
+    ul.className = steps ? "steps" : "steps bigonly";
+    (steps || [[0, clip.dataset.label || ""]]).forEach((st, k) => {
+      const li = document.createElement("li");
+      li.textContent = steps ? (k + 1) + "  " + st[1] : st[1];
+      if (!steps) li.className = "now";
+      ul.appendChild(li);
+    });
+    clip.insertBefore(ul, v);
+    let key = null, from = 0, to = 0;
+    if (clip.dataset.key) {
+      [from, to] = clip.dataset.key.split("-").map(parseFloat);
+      key = clip.querySelector(".tagkey");
+    }
+    if (steps || key) v.addEventListener("timeupdate", () => {
+      const t = v.currentTime;
+      if (steps) {
+        let cur = 0;
+        steps.forEach((st, k) => { if (t >= st[0]) cur = k; });
+        [...ul.children].forEach((li, k) => li.classList.toggle("now", k === cur));
+      }
+      if (key) key.classList.toggle("show", t >= from && t < to);
+    });
   });
   function stopVideos() {
     document.querySelectorAll("video").forEach(v => v.pause());
@@ -278,6 +401,18 @@
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle("on", k === i));
     document.getElementById("pos").textContent = (i + 1) + " / " + slides.length;
+    document.getElementById("prog").style.width = ((i + 1) / slides.length * 100) + "%";
+    slides[i].querySelectorAll("[data-count]").forEach(el => {
+      const end = parseInt(el.dataset.count), t0 = performance.now() + 400;
+      el.textContent = "0";
+      const tick = now => {
+        const p = Math.max(0, Math.min(1, (now - t0) / 1100));
+        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick); else el.textContent = end;
+      };
+      requestAnimationFrame(tick);
+      setTimeout(() => { el.textContent = end; }, 2500);
+    });
     location.hash = i + 1;
   }
   document.getElementById("prev").onclick = () => show(i - 1);
