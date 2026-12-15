@@ -16,7 +16,7 @@ from datetime import datetime
 from destination_client import MockDestination, WordPressDestination
 from input_validation import text_hash, validate_record
 from ledger import Ledger
-from llm_transform import LLMError, call_llm
+from llm_transform import LLMError, call_llm, model_name
 from output_validation import build_output_record, parse_llm_json, success_status, validate_llm_response
 from source_loader import load_records
 
@@ -160,6 +160,7 @@ def main(argv=None):
     writes = sum(1 for r in run["results"] if r["status"] in ("tagged", "tagged_with_review", "no_features"))
     summary = {"run_id": run_id, "input": args.input, "destination": args.destination,
                "llm": "replay" if args.llm_replay else "live",
+               "model": None if args.llm_replay else model_name(),
                "records": len(records), "statuses": dict(counts), "llm_calls": run["llm_calls"],
                "llm_retries": run["llm_retries"], "destination_writes": writes,
                "unknown_input_keys": run["unknown_keys"],
@@ -169,7 +170,8 @@ def main(argv=None):
         json.dump(summary, f, ensure_ascii=False, indent=2)
 
     print(f"\n{len(records)} records: " + ", ".join(f"{n} {s}" for s, n in counts.items()))
-    print(f"LLM calls: {run['llm_calls']} (+{run['llm_retries']} retries), destination writes: {writes}")
+    model = "replay, no model" if args.llm_replay else f"model {model_name()}"
+    print(f"LLM calls: {run['llm_calls']} (+{run['llm_retries']} retries, {model}), destination writes: {writes}")
     if run["unknown_keys"]:
         print("Ignored unknown input keys: " + ", ".join(run["unknown_keys"]))
     print(f"Evidence: {evidence_dir}   Run log: logs/run_{run_id}.json")

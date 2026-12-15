@@ -56,6 +56,17 @@ The result in the destination system: the 23 test listings in the WordPress admi
 
 How to read this: the prompt was revised three times after looking at errors on these same 20 texts, and the first run with the default small model reached 80.4% precision. The numbers show that the approach works on this sample. They are not an accuracy claim for other texts. A single run is also not a stability claim: the same model answered one parking sentence differently in two runs.
 
+Test on unseen texts (2026-12-15, model `gpt-4o`, same prompt and code, no change after looking at the result): 18 further listings came from a Propstack export, converted with `tools/convert_propstack_export.py`. They belong to 13 projects, none of them in the first set, and none of their texts was used while the prompt was revised. The answer sheet for them was written before the run. One record has no title in the export and was rejected by the input contract (`rejected_input`, `missing_field`), with no LLM call and no write; the other 17 were processed with 17 LLM calls and 17 writes to the local WordPress site (9 `tagged`, 1 `tagged_with_review`, 7 `no_features`).
+
+| Criterion | Result | Target |
+|---|---|---|
+| Q1 precision of `yes` | 100.0% (16 of 16 tags) | at least 95% |
+| Q2 recall of `yes` | 80.0% (16 of 20) | at least 80% |
+| Q3 hedged statements tagged as `yes` | 0 | 0 |
+| Q4 quotes rejected by the quote check | 1 | reported |
+
+No wrong tag. Four tags were missed: a courtyard and a wooden floor the LLM did not report, a garage it marked as partly, and an open kitchen where it gave the right quote but named the wrong text field, so the quote check rejected it. Recall is exactly at the target, with 20 `yes` values in the sheet, so one more miss would have put it below. These texts contain no restricted statement, so Q3 was not really tested here.
+
 ## Setup and run
 
 Python 3.10 or newer. The application uses only the standard library; `pytest` is needed for the tests.
@@ -69,7 +80,7 @@ python app.py --input examples/input_valid.json --destination mock
 
 The third command runs the whole flow without any account: it replays a saved LLM response and uses the mock destination. The fourth calls the LLM and needs `OPENAI_API_KEY` in the environment.
 
-Each run prints one status per record and saves evidence per record in `evidence/` and a run log in `logs/`. Processed records are remembered in `state/ledger_mock.json` or `state/ledger_wordpress.json`; delete that file to process everything again.
+Each run prints one status per record and saves evidence per record in `evidence/` and a run log in `logs/`, which also names the model used. Processed records are remembered in `state/ledger_mock.json` or `state/ledger_wordpress.json`; delete that file to process everything again.
 
 Required environment variables are listed by name in `.env.example`. Values are set in the environment, never in a file.
 
@@ -96,6 +107,7 @@ Required environment variables are listed by name in `.env.example`. Values are 
 | `tools/check_wordpress.py` | Checks that a local WordPress site supports the destination calls |
 | `tools/setup_wordpress_test_listings.py` | Creates neutral draft listings ("Test listing <id>") on the local WordPress site for the records of an input file |
 | `tools/make_failure_evidence.py` | Runs the six failure cases with the invented examples and saves the evidence in `examples/failure_evidence/` |
+| `tools/convert_propstack_export.py` | Turns a Propstack export (kept local in `samples/`) into property records in the input format and checks each against the input contract |
 | `tools/compare_with_answer_sheet.py` | Compares one run with the hand-made answer sheet: precision, recall and every disagreement |
 | `samples/` | Real listing records, local only, not in the repository |
 

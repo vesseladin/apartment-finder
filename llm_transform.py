@@ -105,9 +105,14 @@ def _post(payload, timeout):
         raise LLMError(f"no connection to the LLM API ({type(e).__name__})")
 
 
+def model_name():
+    """The model a live call uses: OPENAI_MODEL if set, otherwise the default."""
+    return os.getenv("OPENAI_MODEL") or DEFAULT_MODEL
+
+
 def call_llm(description, furnishing_text, timeout=90):
     """One call. Returns the raw response text; the caller validates it."""
-    model = os.getenv("OPENAI_MODEL") or DEFAULT_MODEL
+    model = model_name()
     payload = {"model": model, "messages": build_messages(description, furnishing_text),
                "response_format": {"type": "json_object"}, "temperature": 0}
     status, body = _post(payload, timeout)

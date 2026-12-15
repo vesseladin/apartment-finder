@@ -45,7 +45,7 @@ Files marked (Day 1) were written on Day 1. The code files were written on Day 2
 | `destination_client.py` | WordPress REST client and a mock with the same interface |
 | `ledger.py` | Duplicate ledger: property ID and text hash |
 | `tests/`, `conftest.py` | Tests for each failure case, plus contract tests. They use a fake LLM and the mock destination |
-| `tools/` | Helper scripts, not part of the flow: WordPress check, test-listing setup, failure-case evidence, comparison with the answer sheet |
+| `tools/` | Helper scripts, not part of the flow: WordPress check, test-listing setup, failure-case evidence, Propstack export converter, comparison with the answer sheet |
 | `examples/failure_evidence/` | Saved evidence for the six failure cases, made from the invented examples only |
 | `requirements.txt` | `pytest` only. The application uses the Python standard library |
 | `samples/` | Real listing records. Local only, ignored by git |
