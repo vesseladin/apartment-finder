@@ -48,6 +48,12 @@ Run against the local WordPress site (2026-12-15, model `gpt-4o`, fifth run, the
 
 The one wrong tag is the same as before: old-building charm taken from a year of construction alone. A second run on the same input right after gave 23 `skipped_duplicate`, 0 LLM calls and 0 writes.
 
+The result in the destination system: the 23 test listings in the WordPress admin with the tags this run wrote, shown with their display names.
+
+![Test listings 1 to 12 with their tags in WordPress](examples/destination_evidence/wordpress_tags_1.png)
+
+![Test listings 13 to 23 with their tags in WordPress](examples/destination_evidence/wordpress_tags_2.png)
+
 How to read this: the prompt was revised three times after looking at errors on these same 20 texts, and the first run with the default small model reached 80.4% precision. The numbers show that the approach works on this sample. They are not an accuracy claim for other texts. A single run is also not a stability claim: the same model answered one parking sentence differently in two runs.
 
 ## Setup and run
@@ -86,6 +92,7 @@ Required environment variables are listed by name in `.env.example`. Values are 
 | `destination_client.py` | WordPress client and mock destination |
 | `ledger.py` | Duplicate ledger |
 | `tests/`, `conftest.py` | Tests with a fake LLM and the mock destination |
+| `examples/destination_evidence/` | Screenshots of the local WordPress site after the run: test listings with their tags |
 | `tools/check_wordpress.py` | Checks that a local WordPress site supports the destination calls |
 | `tools/setup_wordpress_test_listings.py` | Creates neutral draft listings ("Test listing <id>") on the local WordPress site for the records of an input file |
 | `tools/make_failure_evidence.py` | Runs the six failure cases with the invented examples and saves the evidence in `examples/failure_evidence/` |

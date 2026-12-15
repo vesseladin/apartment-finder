@@ -12,7 +12,7 @@ Measured on the local sample set (23 records, 20 distinct text pairs) unless sta
 | R2 | Tags written without a quote that code found in the source text | 0 | Every tag in the destination request has a matching entry in `evidence` whose quote passed the check |
 | R3 | LLM calls per run | Equal to the number of distinct new text hashes | Counter in the run log |
 | R4 | Second run on unchanged input | 0 LLM calls, 0 WordPress writes, all `skipped_duplicate` | Run log of the second run |
-| R5 | The six failure cases | 6 of 6 have a passing test and saved evidence | `pytest` and the `evidence/` folder |
+| R5 | The six failure cases | 6 of 6 have a passing test and saved evidence | `pytest` and `examples/failure_evidence/summary.md`, made by `tools/make_failure_evidence.py` |
 | R6 | Fields other than tags changed on a listing | 0 | Listing title and content compared before and after a run |
 
 ### Quality of the transformation
