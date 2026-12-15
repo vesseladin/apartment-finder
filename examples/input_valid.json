@@ -1,0 +1,19 @@
+{
+  "id": 90001,
+  "project": "project_X",
+  "title": "Helle 3-Zimmer-Wohnung mit Balkon im sanierten Altbau",
+  "price_label": "Preis",
+  "price": 489000.0,
+  "rooms": 3.0,
+  "area_m2": 84.5,
+  "area_label": "Wohnfläche",
+  "fields": {
+    "Kategorie": "Wohnung",
+    "Baujahr": "1908",
+    "Objektzustand": "Erstbezug nach Sanierung",
+    "Etage": "2. OG"
+  },
+  "feature_fields": ["Balkon", "Keller", "Personenaufzug"],
+  "description": "Diese helle 3-Zimmer-Wohnung im 2. Obergeschoss wurde umfassend saniert. In allen Wohnräumen liegt Eichenparkett, beheizt wird über eine Fußbodenheizung. Die Fenster im Wohnzimmer sind teils bodentief. Das Bad verfügt über eine bodengleiche Dusche.\n\nDer begrünte Innenhof steht allen Bewohnern zur Verfügung. Stellplätze in der Tiefgarage können auf Anfrage angemietet werden. Cafés, Schulen und ein Park liegen in der Nachbarschaft.",
+  "furnishing_text": "Gegensprechanlage mit Videofunktion\nDreifach verglaste Fenster\nEinbauküche"
+}

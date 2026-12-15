@@ -1,0 +1,27 @@
+{
+  "result": {
+    "property_id": 90002,
+    "status": "rejected_input",
+    "reason": "wrong_type",
+    "detail": [
+      {
+        "reason": "wrong_type",
+        "field": "area_m2"
+      },
+      {
+        "reason": "text_too_short",
+        "field": "description"
+      }
+    ]
+  },
+  "input_errors": [
+    {
+      "reason": "wrong_type",
+      "field": "area_m2"
+    },
+    {
+      "reason": "text_too_short",
+      "field": "description"
+    }
+  ]
+}

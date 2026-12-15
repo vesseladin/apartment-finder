@@ -1,0 +1,19 @@
+{
+  "result": {
+    "property_id": 90001,
+    "status": "rejected_input",
+    "reason": "missing_field",
+    "detail": [
+      {
+        "reason": "missing_field",
+        "field": "description"
+      }
+    ]
+  },
+  "input_errors": [
+    {
+      "reason": "missing_field",
+      "field": "description"
+    }
+  ]
+}

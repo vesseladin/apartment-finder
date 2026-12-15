@@ -1,0 +1,16 @@
+{
+  "features": [
+    {"feature": "parquet", "value": "yes", "quote": "In allen Wohnräumen liegt Eichenparkett", "source": "description"},
+    {"feature": "floor_to_ceiling_windows", "value": "partly_or_on_request", "quote": "Die Fenster im Wohnzimmer sind teils bodentief", "source": "description"},
+    {"feature": "open_kitchen_living", "value": "not_mentioned", "quote": null, "source": null},
+    {"feature": "shared_outdoor_area", "value": "yes", "quote": "Der begrünte Innenhof steht allen Bewohnern zur Verfügung", "source": "description"},
+    {"feature": "altbau_charm", "value": "not_mentioned", "quote": null, "source": null},
+    {"feature": "triple_glazing", "value": "yes", "quote": "Dreifach verglaste Fenster", "source": "furnishing_text"},
+    {"feature": "photovoltaics", "value": "not_mentioned", "quote": null, "source": null},
+    {"feature": "security", "value": "not_mentioned", "quote": null, "source": null},
+    {"feature": "level_access_shower", "value": "yes", "quote": "Das Bad verfügt über eine bodengleiche Dusche", "source": "description"},
+    {"feature": "intercom", "value": "yes", "quote": "Gegensprechanlage mit Videofunktion", "source": "furnishing_text"},
+    {"feature": "underfloor_heating", "value": "yes", "quote": "beheizt wird über eine Fußbodenheizung", "source": "description"},
+    {"feature": "parking_available", "value": "partly_or_on_request", "quote": "Stellplätze in der Tiefgarage können auf Anfrage angemietet werden", "source": "description"}
+  ]
+}

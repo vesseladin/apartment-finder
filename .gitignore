@@ -1,0 +1,14 @@
+# Real listing texts: local use only, never commit
+samples/
+# Run output can contain original texts
+evidence/
+logs/
+state/
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc

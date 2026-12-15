@@ -1,0 +1,10 @@
+{
+  "result": {
+    "property_id": 90001,
+    "status": "skipped_duplicate",
+    "reason": null,
+    "detail": null,
+    "text_hash": "0ee24c20b78c420cdb875ef2e27154c281ae79e1301f164a996181b75de3a423"
+  },
+  "text_hash": "0ee24c20b78c420cdb875ef2e27154c281ae79e1301f164a996181b75de3a423"
+}

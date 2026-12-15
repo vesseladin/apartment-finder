@@ -1,0 +1,14 @@
+{
+  "id": 90002,
+  "project": "project_X",
+  "title": "2-Zimmer-Wohnung im Hinterhaus",
+  "price_label": "Preis",
+  "price": 315000.0,
+  "rooms": 2.0,
+  "area_m2": "ca. 85 qm",
+  "area_label": "Wohnfläche",
+  "fields": {},
+  "feature_fields": [],
+  "description": "",
+  "furnishing_text": ""
+}
