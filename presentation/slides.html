@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apartment finder features</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --ink: #1d2327; --muted: #5d676e; --line: #d9d4c7; --card: #ffffff;
+    --accent: #1f5f8b; --yes: #1e7a4c; --partly: #a86400; --no: #a3312b; --code: #20262b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  .slide { display: none; height: 100vh; padding: 5vh 7vw 9vh; flex-direction: column; }
+  .slide.on { display: flex; }
+  .kicker { font-size: 2.1vh; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 6.2vh; line-height: 1.12; margin: 1.5vh 0 2vh; font-weight: 650; max-width: 26ch; }
+  h2 { font-size: 4.6vh; line-height: 1.15; margin: 1.2vh 0 3vh; font-weight: 650; }
+  p, li, td, th { font-size: 2.7vh; line-height: 1.45; }
+  .lead { font-size: 3.1vh; color: var(--muted); max-width: 48ch; margin: 0 0 3vh; }
+  .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .hint { font-size: 2vh; color: var(--muted); margin-top: 2vh; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", Menlo, monospace; }
+  pre { background: var(--code); color: #e8edf0; padding: 2vh 2.4vh; border-radius: 1vh; font-size: 2.25vh;
+    line-height: 1.5; margin: 1vh 0 0; white-space: pre-wrap; word-break: break-word; }
+  pre .c { color: #8fa3b0; }
+
+  /* vote */
+  .vote { display: grid; gap: 1.6vh; }
+  .sentence { display: grid; grid-template-columns: 1fr 30vw; align-items: center; gap: 2vw; background: var(--card);
+    border: 1px solid var(--line); border-radius: 1.2vh; padding: 2vh 2.4vh; cursor: pointer; text-align: left;
+    font: inherit; color: inherit; width: 100%; }
+  .sentence:focus-visible, .pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sentence q { font-size: 3.2vh; font-weight: 600; quotes: "„" "“"; }
+  .sentence .s { display: flex; flex-direction: column; gap: .5vh; }
+  .sentence i { font-size: 2.2vh; color: var(--muted); font-style: normal; }
+  .sentence .answer { visibility: hidden; font-size: 2.4vh; }
+  .sentence.open .answer { visibility: visible; }
+  .sentence .ask { font-size: 2.2vh; color: var(--muted); }
+  .sentence.open .ask { display: none; }
+  .badge { display: inline-block; padding: .3vh 1.2vh; border-radius: 10vh; color: #fff; font-weight: 600; font-size: 2.2vh; margin-right: .8vw; }
+  .b-yes { background: var(--yes); } .b-partly { background: var(--partly); } .b-no { background: var(--no); }
+
+  /* flow */
+  .flow { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1fr auto 1.25fr auto 1fr; align-items: stretch; gap: 1vw; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 1.2vh; padding: 2vh 1.6vh; display: flex; flex-direction: column; }
+  .box b { font-size: 2.6vh; margin-bottom: 1vh; }
+  .box span { font-size: 2.1vh; line-height: 1.4; color: var(--muted); }
+  .box.ours { border: 2px solid var(--accent); }
+  .box.ext { border-style: dashed; border-width: 2px; border-color: var(--partly); }
+  .arrow { align-self: center; font-size: 3.4vh; color: var(--muted); }
+  .legend { display: flex; gap: 3vw; margin-top: 3vh; font-size: 2.2vh; color: var(--muted); flex-wrap: wrap; }
+  .sw { display: inline-block; width: 2.4vh; height: 1.6vh; border-radius: .4vh; vertical-align: middle; margin-right: .6vw; background: var(--card); }
+  .sw.ours { border: 2px solid var(--accent); } .sw.ext { border: 2px dashed var(--partly); } .sw.plain { border: 1px solid var(--line); }
+
+  /* contracts */
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; }
+  .three .box b { color: var(--accent); }
+  .three ul { margin: 0; padding-left: 2.2vh; }
+  .three li { font-size: 2.3vh; margin-bottom: .8vh; }
+  .punch { margin-top: 3.5vh; font-size: 3.6vh; font-weight: 650; }
+  .punch em { font-style: normal; color: var(--accent); }
+
+  /* failure picker */
+  .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; }
+  .pick { background: var(--card); border: 1px solid var(--line); border-radius: 1.2vh; padding: 2.4vh 2vh; cursor: pointer;
+    text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; }
+  .pick .n { font-size: 5vh; font-weight: 700; color: var(--accent); line-height: 1; }
+  .pick b { font-size: 3vh; margin: 1.2vh 0 .8vh; }
+  .pick span { font-size: 2.2vh; color: var(--muted); line-height: 1.4; }
+  .pick.open { border: 2px solid var(--accent); }
+  .reveal { display: none; margin-top: 2.5vh; }
+  .reveal.on { display: block; }
+  .reveal p { margin: 1.4vh 0 0; }
+
+  /* results */
+  table { border-collapse: collapse; width: 100%; background: var(--card); border-radius: 1.2vh; overflow: hidden; }
+  th, td { text-align: left; padding: 1.5vh 2vh; border-bottom: 1px solid var(--line); }
+  th { font-size: 2.1vh; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; font-weight: 650; }
+  tr:last-child td { border-bottom: 0; }
+  .ok { color: var(--yes); } .edge { color: var(--partly); }
+  .under { font-size: 2.2vh; color: var(--muted); margin: 1.6vh 0 0; }
+  td small { font-weight: 400; color: var(--muted); font-size: 1.9vh; white-space: nowrap; }
+  .cols { display: grid; grid-template-columns: 2.2fr 1fr; gap: 3vw; align-items: start; }
+  .note { background: var(--card); border-left: .6vh solid var(--accent); padding: 2vh 2.2vh; border-radius: 0 1.2vh 1.2vh 0; }
+  .note p { margin: 0 0 1.2vh; font-size: 2.4vh; } .note p:last-child { margin: 0; }
+  ul.plain { margin: 0; padding-left: 2.6vh; } ul.plain li { margin-bottom: 1.4vh; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center;
+    padding: 1.6vh 7vw; font-size: 1.9vh; color: var(--muted); }
+  .bar button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: .8vh;
+    padding: .6vh 1.4vh; cursor: pointer; margin-left: .6vw; }
+</style>
+</head>
+<body>
+
+<section class="slide on">
+  <div class="kicker">Project 1 · System contracts and AI integration</div>
+  <div class="grow">
+    <h1>Which of these flats should show up under the filter?</h1>
+    <p class="lead">Four sentences from German listing texts. Hands up: tag on the website, or no tag?</p>
+    <div class="vote">
+      <button class="sentence"><span class="s"><q>Stellplatz in der hauseigenen Tiefgarage</q><i>Parking space in the building's own underground garage</i></span>
+        <span><span class="ask">click to reveal</span><span class="answer"><span class="badge b-yes">yes</span>tag “Stellplatz verfügbar” (parking available)</span></span></button>
+      <button class="sentence"><span class="s"><q>Stellplatz möglich</q><i>Parking space possible</i></span>
+        <span><span class="ask">click to reveal</span><span class="answer"><span class="badge b-partly">partly</span>no tag, a person reviews</span></span></button>
+      <button class="sentence"><span class="s"><q>teils bodentiefe Fenster</q><i>Partly floor-to-ceiling windows</i></span>
+        <span><span class="ask">click to reveal</span><span class="answer"><span class="badge b-partly">partly</span>no tag, a person reviews</span></span></button>
+      <button class="sentence"><span class="s"><q>Haus aus dem Jahr 1889</q><i>House built in 1889</i></span>
+        <span><span class="ask">click to reveal</span><span class="answer"><span class="badge b-no">no tag</span>a year alone is not “Altbau-Charme” (period-building charm)</span></span></button>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">The problem and the systems</div>
+  <h2>Features are hidden in free text. The website filter needs tags.</h2>
+  <div class="grow">
+    <div class="flow">
+      <div class="box"><b>Source</b><span>Listing record from the property CRM: id, title, description, furnishing text</span></div>
+      <div class="arrow">→</div>
+      <div class="box ours"><b>Input contract</b><span>Required fields, types, minimum text length. Same text already done? Skip.</span></div>
+      <div class="arrow">→</div>
+      <div class="box ext"><b>LLM</b><span>Reads the two texts. For 12 fixed features: one of 4 values plus a word-for-word quote.</span></div>
+      <div class="arrow">→</div>
+      <div class="box ours"><b>LLM contract, checked in code</b><span>Valid JSON, exactly 12 features, allowed values. Is the quote really in the text? Restricting word in it?</span></div>
+      <div class="arrow">→</div>
+      <div class="box"><b>Destination</b><span>WordPress REST API: set the feature tags on the listing. Only “yes” becomes a tag.</span></div>
+    </div>
+    <div class="legend">
+      <span><span class="sw ours"></span>our code, trusted, deterministic</span>
+      <span><span class="sw ext"></span>external, output not trusted</span>
+      <span><span class="sw plain"></span>other systems</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Three contracts</div>
+  <h2>What each side may send, and what happens if it does not.</h2>
+  <div class="grow">
+    <div class="three">
+      <div class="box"><b>1. Input</b><ul>
+        <li>id, project, title, description are required</li>
+        <li>description at least 50 characters</li>
+        <li>numbers must be numbers</li>
+        <li>otherwise: <code>rejected_input</code>, no LLM call</li></ul></div>
+      <div class="box"><b>2. LLM</b><ul>
+        <li>JSON with exactly the 12 features (parquet, parking, underfloor heating, …)</li>
+        <li>yes / no / partly or on request / not mentioned</li>
+        <li>every claim needs a quote from the text</li>
+        <li>otherwise: <code>rejected_llm_output</code>, nothing written</li></ul></div>
+      <div class="box"><b>3. Output</b><ul>
+        <li>only confirmed “yes” becomes a tag</li>
+        <li>“partly” goes to a person, no tag</li>
+        <li>tags only; title and text are never touched</li>
+        <li>local test site only</li></ul></div>
+    </div>
+    <p class="punch">The LLM <em>proposes</em>. The code <em>decides</em> what is written.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Live</div>
+  <h2>Happy path, then a sentence from you.</h2>
+  <div class="grow">
+<pre><span class="c"># 1  the whole flow on the example listing, into WordPress</span>
+python app.py --input examples/input_valid.json --destination wordpress --ledger state/demo.json
+
+<span class="c"># 2  the same again: nothing to do</span>
+python app.py --input examples/input_valid.json --destination wordpress --ledger state/demo.json
+
+<span class="c"># 3  your sentence (mock destination, nothing is written)</span>
+python tools/try_text.py "..."</pre>
+    <p class="hint">Look for: the quote behind every tag · “partly” goes to review · second run makes 0 LLM calls and 0 writes.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Failure case</div>
+  <h2>Pick one. What should the system do?</h2>
+  <div class="grow">
+    <div class="picks">
+      <button class="pick" data-r="r1"><span class="n">1</span><b>Bad input</b><span>The source sends the area as the text “ca. 85 qm” instead of a number.</span></button>
+      <button class="pick" data-r="r2"><span class="n">2</span><b>The LLM makes things up</b><span>It claims features with quotes that are not in the text.</span></button>
+      <button class="pick" data-r="r3"><span class="n">3</span><b>WordPress is down</b><span>The destination answers every call with HTTP 503.</span></button>
+    </div>
+    <div class="reveal" id="r1">
+<pre>python app.py --input examples/input_invalid.json --destination mock</pre>
+      <p>Expected: <code>rejected_input [wrong_type]</code>. No LLM call, no write. Costs nothing.</p>
+    </div>
+    <div class="reveal" id="r2">
+<pre>python tools/try_text.py "Helle Wohnung mit Balkon und Einbauküche." --llm-replay examples/llm_response.json</pre>
+      <p>Expected: every claim fails the quote check (<code>quote_not_found</code>). Tags: none.</p>
+    </div>
+    <div class="reveal" id="r3">
+<pre>python app.py --input examples/input_valid.json --llm-replay examples/llm_response.json --mock-fail-status 503 --ledger state/demo_fail.json</pre>
+      <p>Expected: <code>destination_error [HTTP 503]</code>. Not marked as done, so the next run tries again.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Does it work? One decision</div>
+  <h2>Checked against a hand-made answer sheet.</h2>
+  <div class="grow">
+    <div class="cols">
+      <div>
+      <table>
+        <tr><th>Criterion</th><th>Target</th><th>20 tuning texts<br>gpt-4o</th><th>17 unseen texts<br>gpt-4o, run twice</th><th>17 unseen texts<br>gpt-4o-mini</th></tr>
+        <tr><td>Tags that are right</td><td>≥ 95%</td><td class="num ok">98.0% <small>(49 of 50)</small></td><td class="num ok">100% <small>(16 of 16)</small></td><td class="num ok">100% <small>(16 of 16)</small></td></tr>
+        <tr><td>Features found</td><td>≥ 80%</td><td class="num ok">94.2% <small>(49 of 52)</small></td><td class="num edge">80.0% <small>(16 of 20)</small></td><td class="num edge">80.0% <small>(16 of 20)</small></td></tr>
+        <tr><td>Restricted statement tagged as yes</td><td>0</td><td class="num ok">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>Claims removed by the quote check</td><td>–</td><td class="num">0</td><td class="num">1</td><td class="num">3</td></tr>
+      </table>
+      <p class="under">Second gpt-4o run: the same 16 tags, 202 of 204 answers identical. Also caught: one real record without a title, rejected before any LLM call.</p>
+      </div>
+      <div class="note">
+        <p><b>Decision from agents.md:</b> a tag is written only if the LLM’s quote is found word for word in the text.</p>
+        <p>A wrong tag sends a buyer to the wrong flat. A missed tag only hides a flat from one filter. So the system is built to miss rather than to invent.</p>
+        <p>Seen in the numbers: the cheaper model misquoted three times, and all three were stopped.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Honest limits</div>
+  <h2>What I would not claim yet.</h2>
+  <div class="grow">
+    <ul class="plain">
+      <li><b>Stability is checked only twice.</b> Two runs on the unseen texts wrote the same 16 tags; 2 of 204 answers differed, neither affecting a tag. On the first set, one parking sentence flipped between runs.</li>
+      <li><b>The cheaper model is not settled.</b> gpt-4o-mini reached the same 100% and 80% on the unseen texts, but lost three correct features by not quoting word for word. One run each.</li>
+      <li><b>Recall on new texts is exactly at the target.</b> 16 of 20: one more miss and it fails.</li>
+      <li><b>Sheet and review come from the same reader.</b> A second person would make the numbers stronger.</li>
+      <li><b>Local test site only.</b> Going live needs the agency’s sign-off and a person reviewing the “partly” cases.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="bar">
+  <span id="pos"></span>
+  <span>← → to move · click to reveal<button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button></span>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    document.getElementById("pos").textContent = (i + 1) + " / " + slides.length;
+    location.hash = i + 1;
+  }
+  document.getElementById("prev").onclick = () => show(i - 1);
+  document.getElementById("next").onclick = () => show(i + 1);
+  document.addEventListener("keydown", e => {
+    if (["ArrowRight", "PageDown"].includes(e.key)) show(i + 1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
+  });
+  document.querySelectorAll(".sentence").forEach(b => b.onclick = () => b.classList.toggle("open"));
+  document.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".pick").forEach(p => p.classList.toggle("open", p === b));
+    document.querySelectorAll(".reveal").forEach(r => r.classList.toggle("on", r.id === b.dataset.r));
+  });
+  show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

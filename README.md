@@ -67,6 +67,10 @@ Test on unseen texts (2026-12-15, model `gpt-4o`, same prompt and code, no chang
 
 No wrong tag. Four tags were missed: a courtyard and a wooden floor the LLM did not report, a garage it marked as partly, and an open kitchen where it gave the right quote but named the wrong text field, so the quote check rejected it. Recall is exactly at the target, with 20 `yes` values in the sheet, so one more miss would have put it below. These texts contain no restricted statement, so Q3 was not really tested here.
 
+The same 17 unseen texts on the small model (2026-12-15, `gpt-4o-mini`, the default; mock destination, same prompt and code): the same totals as the larger model, 100.0% precision (16 of 16 tags) and 80.0% recall (16 of 20), Q3 0, no wrong tag. The four misses are different ones. Three are features the small model found but did not quote word for word (a changed capital letter twice, a changed word ending once), so the quote check removed them (Q4 = 3). The fourth is a solar system it marked as partly. It found the courtyard, the wooden floor, the garage and the open kitchen that the larger model missed. One run per model on 17 texts does not show which model is better; it shows the small model is not clearly worse here, and that its weak point is exact quoting.
+
+Repeat run for stability (2026-12-15, `gpt-4o`, the same 17 unseen texts, mock destination, about 80 minutes after the first run): the same 16 tags on the same listings, the same feature sent to review, the same rejected quote, and the same scores. Of the 204 answers (17 texts, 12 features), 202 are identical; the two that differ switch between `no` and `not_mentioned` for old-building charm on two new buildings, which affects no tag. This is two runs on one day, not a guarantee: on the first set, one parking sentence was answered differently in two runs.
+
 ## Setup and run
 
 Python 3.10 or newer. The application uses only the standard library; `pytest` is needed for the tests.
@@ -108,6 +112,8 @@ Required environment variables are listed by name in `.env.example`. Values are 
 | `tools/setup_wordpress_test_listings.py` | Creates neutral draft listings ("Test listing <id>") on the local WordPress site for the records of an input file |
 | `tools/make_failure_evidence.py` | Runs the six failure cases with the invented examples and saves the evidence in `examples/failure_evidence/` |
 | `tools/convert_propstack_export.py` | Turns a Propstack export (kept local in `samples/`) into property records in the input format and checks each against the input contract |
+| `tools/try_text.py` | Demo helper: runs one sentence through the flow with the mock destination and shows what the LLM said and what the code accepted |
+| `presentation/slides.html` | Slides for the project presentation, opened in a browser |
 | `tools/compare_with_answer_sheet.py` | Compares one run with the hand-made answer sheet: precision, recall and every disagreement |
 | `samples/` | Real listing records, local only, not in the repository |
 
