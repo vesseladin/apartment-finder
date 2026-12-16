@@ -1,7 +1,8 @@
-"""Entry point: runs the whole flow for a JSON file of property records.
+"""Entry point: runs the whole flow for property records from a JSON file or from Propstack.
 
   python app.py --input examples/input_valid.json --destination mock
   python app.py --input examples/input_valid.json --destination mock --llm-replay examples/llm_response.json
+  python app.py --source propstack --ids samples/unit_ids_local_only.txt --destination mock
 
 Flow: load -> validate input -> skip duplicates -> one LLM call per distinct text ->
 validate the response -> build the output record -> set tags at the destination.
@@ -18,6 +19,7 @@ from input_validation import text_hash, validate_record
 from ledger import Ledger
 from llm_transform import LLMError, call_llm, model_name
 from output_validation import build_output_record, parse_llm_json, success_status, validate_llm_response
+from propstack_loader import PropstackError, load_records as load_propstack_records, read_ids
 from source_loader import load_records
 
 
@@ -112,7 +114,11 @@ def run_flow(records, llm, destination, ledger, evidence_dir=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Set feature tags on property listings from their description.")
-    parser.add_argument("--input", required=True, help="JSON file with one record or a list of records")
+    parser.add_argument("--source", choices=("file", "propstack"), default="file",
+                        help="file: read --input (default). propstack: fetch the units named in --ids, read only")
+    parser.add_argument("--input", help="JSON file with one record or a list of records")
+    parser.add_argument("--ids", metavar="IDS_OR_FILE",
+                        help="propstack source: unit ids, comma-separated, or a text file with one id per line")
     parser.add_argument("--destination", choices=("mock", "wordpress"), default="mock")
     parser.add_argument("--llm-replay", metavar="FILE",
                         help="use the content of FILE as the LLM response instead of calling the LLM")
@@ -123,7 +129,22 @@ def main(argv=None):
     parser.add_argument("--evidence-dir", default="evidence")
     args = parser.parse_args(argv)
 
-    records = load_records(args.input)
+    if args.source == "file":
+        if not args.input or args.ids:
+            parser.error("the file source needs --input FILE (and no --ids)")
+        records = load_records(args.input)
+        source_name = args.input
+    else:
+        if not args.ids or args.input:
+            parser.error("the propstack source needs --ids (and no --input)")
+        try:
+            ids = read_ids(args.ids)
+            records = load_propstack_records(ids)
+        except PropstackError as e:
+            print(f"Run stopped: {e}. Nothing was sent to the LLM or the destination.")
+            return 2
+        source_name = f"propstack ({len(ids)} unit ids)"
+        print(f"Propstack: {len(records)} units read")
     if args.llm_replay:
         with open(args.llm_replay, encoding="utf-8") as f:
             replay = f.read()
@@ -158,7 +179,7 @@ def main(argv=None):
         print(line)
     counts = Counter(r["status"] for r in run["results"])
     writes = sum(1 for r in run["results"] if r["status"] in ("tagged", "tagged_with_review", "no_features"))
-    summary = {"run_id": run_id, "input": args.input, "destination": args.destination,
+    summary = {"run_id": run_id, "input": source_name, "destination": args.destination,
                "llm": "replay" if args.llm_replay else "live",
                "model": None if args.llm_replay else model_name(),
                "records": len(records), "statuses": dict(counts), "llm_calls": run["llm_calls"],

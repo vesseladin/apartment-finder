@@ -37,7 +37,7 @@ Files marked (Day 1) were written on Day 1. The code files were written on Day 2
 | `.env.example` (Day 1) | Variable names only |
 | `app.py` | Entry point: runs the flow for a JSON file |
 | `source_loader.py` | Reads the JSON file |
-| `propstack_loader.py` (not built) | Optional: reads units from the Propstack API (GET only) and maps them to the input contract |
+| `propstack_loader.py` | Optional: reads the named units from the Propstack API (GET only) and maps them to the input contract |
 | `input_validation.py` | Input contract checks, text normalisation, text hash |
 | `features.py` | The twelve feature keys, definitions and tag slugs |
 | `llm_transform.py` | Prompt and the single LLM call |
@@ -68,7 +68,7 @@ python app.py --input samples/property_records_local_only.json --destination wor
 - `tools/make_failure_evidence.py` runs the six failure cases with the invented examples and rewrites `examples/failure_evidence/`. No key needed.
 - `tools/setup_wordpress_test_listings.py` creates empty draft listings named "Test listing <id>" on the local test site, so the WordPress run finds a listing for each record. It sends the id only.
 - Processed records are remembered in `state/ledger_mock.json` or `state/ledger_wordpress.json`, one per destination. Delete that file to process everything again.
-- Planned, not built: `python app.py --source propstack --ids samples/unit_ids_local_only.txt --destination mock`.
+- `python app.py --source propstack --ids samples/unit_ids_local_only.txt --destination mock` reads the named units from Propstack instead of a file. Needs `PROPSTACK_API_KEY`. The ids file stays in `samples/`.
 
 ## Definition of done
 

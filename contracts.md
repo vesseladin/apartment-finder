@@ -36,33 +36,34 @@ Valid example: `examples/input_valid.json`. Invalid example: `examples/input_inv
 | Source | Use | Status |
 |---|---|---|
 | JSON file | Default. Fixed test input, failure cases, repeatable demo | Available |
-| Propstack API, read-only key | Optional. Shows the flow on live CRM data | Optional, **(verify Day 2)** |
+| Propstack API, read-only key | Optional. Shows the flow on live CRM data | Built 2026-12-15, tested with an invented response; live run still to do |
 
 Both loaders return records in the shape above. Neither validates: validation is the next step and treats both sources as untrusted.
 
 **Propstack loader**
 
 - Base address `https://api.propstack.de/v1`, key sent in the `X-API-KEY` header, read from the environment.
-- Only `GET` requests, only the properties endpoint. The loader never calls contacts, deals, emails or documents, and never writes.
-- The loader fetches a fixed list of unit IDs given on the command line or in a local file. It does not crawl the account.
+- Only `GET` requests, only the units endpoint: `GET /units/<id>?new=1`, one call per unit. The loader never calls contacts, deals, emails or documents, and never writes.
+- The loader fetches a fixed list of unit IDs given on the command line or in a local file, at most 50 per run. It does not list or crawl the account.
 - A failed call (401, 403, 5xx, timeout) stops the run with a clear message and the status code. Nothing is sent to the LLM or to WordPress.
 
 Field mapping, Propstack to input contract:
 
 | Propstack field | Contract field | Checked against the public documentation |
 |---|---|---|
-| `id` | `id` | Yes |
+| `id` (the Propstack unit id) | `id` | Yes |
 | `title` | `title` | Yes |
-| `description_note` | `description` | Yes |
-| `price` or `base_rent` | `price`, with `price_label` set from `marketing_type` | Yes |
+| `description_note`; if empty, `long_description_note` with its HTML removed | `description` | Yes |
+| `price`, or for rent `total_rent`, else `base_rent` | `price`, with `price_label` set from `marketing_type` | Yes |
 | `living_space` | `area_m2` | Yes |
 | `number_of_rooms` | `rooms` | Yes |
-| `object_type`, `marketing_type` | `fields` | Yes |
-| Furnishing free text | `furnishing_text` | No. Field name to confirm from a real response |
-| Project relation | `project` | No. To confirm from a real response |
-| Ticked features | `feature_fields` | No. To confirm from a real response |
+| `construction_year`, `floor` | `fields` | Yes |
+| `condition`, `heating_type`, `number_of_floors`, `apartment_type` | `fields` | No. Seen in an export, not in the documentation |
+| `furnishing_note`; if empty, `long_furnishing_note` with its HTML removed | `furnishing_text` | Yes |
+| `project.title`, else "Project <project_id>" | `project` | Partly. The documentation shows `project.title` in one example |
+| Tick boxes such as `lift`, `cellar`, `balcony` when `true` | `feature_fields` | No. Not in the documentation; to confirm from a real response |
 
-If a mapped field is absent in a response, the loader leaves it out and the input contract decides whether the record is valid.
+With `new=1` some fields arrive wrapped as `{"label": ..., "value": ...}`; the loader accepts both forms. If a mapped field is absent in a response, the loader leaves it out and the input contract decides whether the record is valid.
 
 ### Pass-through fields
 

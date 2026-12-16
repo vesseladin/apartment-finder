@@ -24,7 +24,7 @@ A property website's apartment finder can only filter on features that exist as 
 
 Day 1 complete: use case, systems, contracts, `agents.md`, success criteria, flow and trust boundaries. The WordPress destination calls are verified on a local test site (`tools/check_wordpress.py`, 11 of 11 checks).
 
-Day 2: the flow is built and runs end to end with the mock destination. 30 tests pass, covering the six failure cases and the contracts. Saved evidence for the six cases is in `examples/failure_evidence/summary.md`. The optional Propstack source is designed but not built.
+Day 2: the flow is built and runs end to end with the mock destination. 30 tests pass, covering the six failure cases and the contracts. Saved evidence for the six cases is in `examples/failure_evidence/summary.md`. The optional Propstack source was added on 2026-12-15 (see "Setup and run").
 
 First measurement against the hand-made answer sheet (23 records, 20 distinct texts, mock destination, 2026-12-14, model `gpt-4o`, fourth run):
 
@@ -88,6 +88,14 @@ Each run prints one status per record and saves evidence per record in `evidence
 
 Required environment variables are listed by name in `.env.example`. Values are set in the environment, never in a file.
 
+Optional second source, the Propstack CRM (read only):
+
+```
+python app.py --source propstack --ids samples/unit_ids_local_only.txt --destination mock
+```
+
+`--ids` takes unit ids, comma-separated, or a text file with one id per line (at most 50 per run). The key is read from `PROPSTACK_API_KEY`. The loader sends one `GET` request per unit and nothing else, maps the answer to the input format, and hands the records to the same input check as the file source. The record id is the Propstack unit id. Status: built and covered by tests with an invented response (`examples/propstack_unit.json`); not yet run against the live API, so the field names for the tick boxes and the project name are still to be confirmed with a real answer.
+
 ## File map
 
 | Path | Content |
@@ -101,6 +109,7 @@ Required environment variables are listed by name in `.env.example`. Values are 
 | `.env.example` | Environment variable names |
 | `app.py` | Entry point and the flow |
 | `source_loader.py`, `input_validation.py` | Load records, check the input contract, text hash |
+| `propstack_loader.py` | Optional source: reads the named units from the Propstack API (GET only) and maps them to the input format |
 | `features.py` | The twelve features, definitions and tag names |
 | `llm_transform.py` | The prompt and the single LLM call |
 | `output_validation.py` | Checks on the LLM response, quote check, output record |
