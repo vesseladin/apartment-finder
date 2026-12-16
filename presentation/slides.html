@@ -273,7 +273,8 @@
         <li>JSON with exactly the 12 features (parquet, parking, underfloor heating, …)</li>
         <li>yes / no / partly or on request / not mentioned</li>
         <li>every claim needs a quote from the text</li>
-        <li>otherwise: <code>rejected_llm_output</code>, nothing written</li></ul></div>
+        <li>quote not in the text: no tag for that feature</li>
+        <li>wrong shape: <code>rejected_llm_output</code>, nothing written</li></ul></div>
       <div class="box"><b>3. Output</b><ul>
         <li>only confirmed “yes” becomes a tag</li>
         <li>“partly” goes to a person, no tag</li>
@@ -352,7 +353,7 @@
       <tr><th>Checked against a hand-made answer sheet</th><th>Target</th><th>20 tuning texts<br>gpt-4o</th><th>17 unseen texts<br>gpt-4o, run twice</th><th>17 unseen texts<br>gpt-4o-mini</th></tr>
       <tr><td>Tags that are right</td><td>≥ 95%</td><td class="num ok">98.0% <small>(49 of 50)</small></td><td class="num ok">100% <small>(16 of 16)</small></td><td class="num ok">100% <small>(16 of 16)</small></td></tr>
       <tr><td>Features found</td><td>≥ 80%</td><td class="num ok">94.2% <small>(49 of 52)</small></td><td class="num edge">80.0% <small>(16 of 20)</small></td><td class="num edge">80.0% <small>(16 of 20)</small></td></tr>
-      <tr><td>“Partly” or “on request” tagged as yes</td><td>0</td><td class="num ok">0</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td>“Partly” or “on request” tagged as yes</td><td>0</td><td class="num ok">0</td><td class="num">none in sample</td><td class="num">none in sample</td></tr>
       <tr><td>Claims stopped by the quote check</td><td>–</td><td class="num">0</td><td class="num">1</td><td class="num">3</td></tr>
     </table>
     <p class="under">Second gpt-4o run: the same 16 tags, 202 of 204 answers identical.</p>

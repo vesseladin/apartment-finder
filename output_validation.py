@@ -29,7 +29,8 @@ def validate_llm_response(data, description, furnishing_text):
     if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
         return rejected("wrong_feature_set")
     names = [i.get("feature") for i in items]
-    if len(names) != len(KEYS) or set(names) != set(KEYS):
+    # a name that is not a string (a list, an object) must be rejected, not crash the run
+    if len(names) != len(KEYS) or not all(isinstance(n, str) for n in names) or set(names) != set(KEYS):
         return rejected("wrong_feature_set")
     if any(i.get("value") not in VALUES for i in items):
         return rejected("invalid_value")

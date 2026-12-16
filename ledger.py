@@ -28,6 +28,10 @@ class Ledger:
         """Only final statuses are kept, so every other record is processed again next run."""
         key = self._key(property_id, text_hash)
         if status in FINAL_STATUSES:
+            # the listing now carries the tags of this text: forget any earlier text of the same
+            # listing, so that a text changed back to an old version is processed again
+            for old in [k for k in self.entries if k.startswith(f"{property_id}:") and k != key]:
+                del self.entries[old]
             self.entries[key] = {"status": status,
                                  "processed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         else:

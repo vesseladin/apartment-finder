@@ -129,3 +129,26 @@ def test_case_6_same_record_twice_in_one_file(valid_record, good_response, ledge
     out = run([valid_record, copy.deepcopy(valid_record)], llm, destination, ledger)
     assert [r["status"] for r in out["results"]] == ["tagged_with_review", "skipped_duplicate"]
     assert len(llm.calls) == 1 and len(destination.writes) == 1
+
+
+def test_feature_name_that_is_not_text_is_rejected_not_a_crash(good_response):
+    from output_validation import validate_llm_response
+    for bad in (["parquet"], {"name": "parquet"}, 7, None):
+        response = {"features": [dict(item) for item in good_response["features"]]}
+        response["features"][0]["feature"] = bad
+        result = validate_llm_response(response, "x" * 60, "")
+        assert (result["ok"], result["reason"]) == (False, "wrong_feature_set")
+
+
+def test_text_changed_and_changed_back_is_processed_again():
+    from ledger import Ledger
+    ledger = Ledger()
+    ledger.record(1, "hash-a", "tagged")
+    ledger.record(1, "hash-b", "tagged")       # the text changed: the listing now has the tags of B
+    ledger.record(2, "hash-a", "tagged")       # another listing with text A is not affected
+
+    assert not ledger.is_done(1, "hash-a")     # back to A: must be processed again
+    assert ledger.is_done(1, "hash-b")
+    assert ledger.is_done(2, "hash-a")
+    ledger.record(1, "hash-a", "tagged")
+    assert ledger.is_done(1, "hash-a") and not ledger.is_done(1, "hash-b")

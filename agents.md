@@ -67,7 +67,7 @@ python app.py --input samples/property_records_local_only.json --destination wor
 - `--mock-fail-status 503` makes the mock destination fail, to show failure case 5.
 - `tools/make_failure_evidence.py` runs the six failure cases with the invented examples and rewrites `examples/failure_evidence/`. No key needed.
 - `tools/setup_wordpress_test_listings.py` creates empty draft listings named "Test listing <id>" on the local test site, so the WordPress run finds a listing for each record. It sends the id only.
-- Processed records are remembered in `state/ledger_mock.json` or `state/ledger_wordpress.json`, one per destination. Delete that file to process everything again.
+- Processed records are remembered in `state/ledger_mock.json` or `state/ledger_wordpress.json`, one per destination. Delete that file to process everything again, also between two demo commands that use the same input.
 - `python app.py --source propstack --ids samples/unit_ids_local_only.txt --destination mock` reads the named units from Propstack instead of a file. Needs `PROPSTACK_API_KEY`. The ids file stays in `samples/`.
 
 ## Definition of done

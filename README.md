@@ -24,7 +24,7 @@ A property website's apartment finder can only filter on features that exist as 
 
 Day 1 complete: use case, systems, contracts, `agents.md`, success criteria, flow and trust boundaries. The WordPress destination calls are verified on a local test site (`tools/check_wordpress.py`, 11 of 11 checks).
 
-Day 2: the flow is built and runs end to end with the mock destination. 51 tests pass (state of 2026-12-16), covering the six failure cases and the contracts. Saved evidence for the six cases is in `examples/failure_evidence/summary.md`. The optional Propstack source was added on 2026-12-15 (see "Setup and run").
+Day 2: the flow is built and runs end to end with the mock destination. 53 tests pass (state of 2026-12-16), covering the six failure cases and the contracts. Saved evidence for the six cases is in `examples/failure_evidence/summary.md`. The optional Propstack source was added on 2026-12-15 (see "Setup and run").
 
 First measurement against the hand-made answer sheet (23 records, 20 distinct texts, mock destination, 2026-12-14, model `gpt-4o`, fourth run):
 
@@ -82,7 +82,7 @@ python app.py --input examples/input_valid.json --destination mock --llm-replay 
 python app.py --input examples/input_valid.json --destination mock
 ```
 
-The third command runs the whole flow without any account: it replays a saved LLM response and uses the mock destination. The fourth calls the LLM and needs `OPENAI_API_KEY` in the environment.
+The third command runs the whole flow without any account: it replays a saved LLM response and uses the mock destination. The fourth calls the LLM and needs `OPENAI_API_KEY` in the environment. Both use the same record and the same ledger, so delete `state/ledger_mock.json` between them; otherwise the fourth reports `skipped_duplicate`, which is the duplicate rule working, not an error.
 
 Each run prints one status per record and saves evidence per record in `evidence/` and a run log in `logs/`, which also names the model used. Processed records are remembered in `state/ledger_mock.json` or `state/ledger_wordpress.json`; delete that file to process everything again.
 

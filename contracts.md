@@ -2,7 +2,7 @@
 
 Three contracts define the integration: what comes in, what the LLM may return, and what goes out. Code enforces all three. Example files are in `examples/`.
 
-Status: Day 2. The contracts are implemented in code and covered by tests (`pytest`). The WordPress destination calls in section 3.1 were verified on the local test site on 2026-12-14 with `tools/check_wordpress.py` (11 of 11 checks passed). The optional Propstack source is designed but not built, and still marked **(verify Day 2)**.
+Status: Day 2. The contracts are implemented in code and covered by tests (`pytest`). The WordPress destination calls in section 3.1 were verified on the local test site on 2026-12-14 with `tools/check_wordpress.py` (11 of 11 checks passed). The optional Propstack source was built on 2026-12-15 and run against the live API on 2026-12-16 (section 1.1).
 
 ## 1. Input contract: property record
 
@@ -209,7 +209,7 @@ Errors: 401, 403, 5xx or a timeout give status `destination_error`. The record i
 
 - **Key:** `property_id` plus `text_hash`, kept in a local ledger file.
 - **Same ID, same hash, earlier status final** (`tagged`, `tagged_with_review`, `no_features`): `skipped_duplicate`. No LLM call, no WordPress call.
-- **Same ID, different hash:** the text changed. Process again and replace the `feat-` tags.
+- **Same ID, different hash:** the text changed. Process again and replace the `feat-` tags. The ledger then keeps only the newest text of that listing, so a text that is changed back to an earlier version is processed again too.
 - **Same hash, different IDs:** one LLM call, result applied to each ID.
 - **Earlier status not final** (`destination_error`, `listing_not_found`, `rejected_llm_output`): process again.
 
