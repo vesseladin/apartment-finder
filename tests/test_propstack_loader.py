@@ -73,13 +73,21 @@ def test_loader_fetches_exactly_the_given_units():
 
     def fake_get(url, api_key):
         calls.append((url, api_key))
-        return dict(load_example("propstack_unit.json"), id=int(url.split("/units/")[1].split("?")[0]))
+        unit = load_example("propstack_unit.json")
+        # the answer is in another order and holds a unit nobody asked for
+        return {"data": [dict(unit, id=99), dict(unit, id=12), dict(unit, id=11)], "meta": {"total_count": 3}}
 
     records = load_records([11, 12], api_key="test-key", get=fake_get)
 
     assert [r["id"] for r in records] == [11, 12]
-    assert calls == [("https://api.propstack.de/v1/units/11?new=1", "test-key"),
-                     ("https://api.propstack.de/v1/units/12?new=1", "test-key")]
+    assert calls == [("https://api.propstack.de/v1/units?property_ids=11,12&expand=1&archived=-1&per=2", "test-key")]
+
+
+def test_a_unit_missing_from_the_answer_stops_the_run():
+    unit = load_example("propstack_unit.json")
+
+    with pytest.raises(PropstackError, match="did not return 1 of 2 units: 12"):
+        load_records([11, 12], api_key="test-key", get=lambda url, api_key: [dict(unit, id=11)])
 
 
 def test_request_is_a_get_with_the_key_in_the_header(monkeypatch):
@@ -117,7 +125,7 @@ def test_missing_key_stops_before_any_call(monkeypatch):
         load_records([1], get=never)
 
 
-@pytest.mark.parametrize("code, hint", [(401, "key not accepted"), (404, "unit not found"), (503, "request failed")])
+@pytest.mark.parametrize("code, hint", [(401, "key not accepted"), (404, "address not found"), (503, "request failed")])
 def test_http_error_stops_the_run_without_showing_the_key(code, hint):
     def failing_get(url, api_key):
         raise urllib.error.HTTPError(url, code, "error", None, None)
@@ -172,6 +180,6 @@ def test_source_and_arguments_must_match(capsys):
 def test_spaces_and_quotes_around_the_key_are_removed(monkeypatch):
     monkeypatch.setenv("PROPSTACK_API_KEY", ' "test-key" ')
     seen = []
-    load_records([1], get=lambda url, api_key: seen.append(api_key) or {"id": 1})
+    load_records([1], get=lambda url, api_key: seen.append(api_key) or [{"id": 1}])
 
     assert seen == ["test-key"]

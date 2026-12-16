@@ -24,7 +24,7 @@ A property website's apartment finder can only filter on features that exist as 
 
 Day 1 complete: use case, systems, contracts, `agents.md`, success criteria, flow and trust boundaries. The WordPress destination calls are verified on a local test site (`tools/check_wordpress.py`, 11 of 11 checks).
 
-Day 2: the flow is built and runs end to end with the mock destination. 30 tests pass, covering the six failure cases and the contracts. Saved evidence for the six cases is in `examples/failure_evidence/summary.md`. The optional Propstack source was added on 2026-12-15 (see "Setup and run").
+Day 2: the flow is built and runs end to end with the mock destination. 51 tests pass (state of 2026-12-16), covering the six failure cases and the contracts. Saved evidence for the six cases is in `examples/failure_evidence/summary.md`. The optional Propstack source was added on 2026-12-15 (see "Setup and run").
 
 First measurement against the hand-made answer sheet (23 records, 20 distinct texts, mock destination, 2026-12-14, model `gpt-4o`, fourth run):
 
@@ -94,7 +94,7 @@ Optional second source, the Propstack CRM (read only):
 python app.py --source propstack --ids samples/unit_ids_local_only.txt --destination mock
 ```
 
-`--ids` takes unit ids, comma-separated, or a text file with one id per line (at most 50 per run). The key is read from `PROPSTACK_API_KEY`. The loader sends one `GET` request per unit and nothing else, maps the answer to the input format, and hands the records to the same input check as the file source. The record id is the Propstack unit id. Status: built and covered by tests with an invented response (`examples/propstack_unit.json`); not yet run against the live API, so the field names for the tick boxes and the project name are still to be confirmed with a real answer.
+`--ids` takes unit ids, comma-separated, or a text file with one id per line (at most 50 per run). The key is read from `PROPSTACK_API_KEY`. The loader sends one `GET` request for the named units and nothing else, maps the answer to the input format, and hands the records to the same input check as the file source. The record id is the Propstack unit id. Status: covered by tests with an invented response (`examples/propstack_unit.json`) and run against the live API on 2026-12-16: 3 units read and 3 tagged, first with the mock destination, then with the local WordPress test site (recording: `presentation/media/6_propstack_live.mp4`, ids and tags only). The two text fields arrive as expected; the field names for the tick boxes and the project name have not been checked against a real answer.
 
 ## File map
 
@@ -123,6 +123,7 @@ python app.py --source propstack --ids samples/unit_ids_local_only.txt --destina
 | `tools/convert_propstack_export.py` | Turns a Propstack export (kept local in `samples/`) into property records in the input format and checks each against the input contract |
 | `tools/try_text.py` | Demo helper: runs one sentence through the flow with the mock destination and shows what the LLM said and what the code accepted |
 | `presentation/slides.html` | Slides for the project presentation, opened in a browser |
+| `presentation/media/` | Screen recordings used in the slides: the end-to-end run with an invented listing, one sentence tried live, three failure cases, and the Propstack run (ids and tags only) |
 | `tools/compare_with_answer_sheet.py` | Compares one run with the hand-made answer sheet: precision, recall and every disagreement |
 | `samples/` | Real listing records, local only, not in the repository |
 

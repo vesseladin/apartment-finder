@@ -36,14 +36,14 @@ Valid example: `examples/input_valid.json`. Invalid example: `examples/input_inv
 | Source | Use | Status |
 |---|---|---|
 | JSON file | Default. Fixed test input, failure cases, repeatable demo | Available |
-| Propstack API, read-only key | Optional. Shows the flow on live CRM data | Built 2026-12-15, tested with an invented response; live run still to do |
+| Propstack API, read-only key | Optional. Shows the flow on live CRM data | Built 2026-12-15. Live run on 2026-12-16: 3 units read, 3 tagged (mock destination, then the local WordPress test site) |
 
 Both loaders return records in the shape above. Neither validates: validation is the next step and treats both sources as untrusted.
 
 **Propstack loader**
 
 - Base address `https://api.propstack.de/v1`, key sent in the `X-API-KEY` header, read from the environment.
-- Only `GET` requests, only the units endpoint: `GET /units/<id>?new=1`, one call per unit. The loader never calls contacts, deals, emails or documents, and never writes.
+- Only `GET` requests, only the units endpoint: `GET /units?property_ids=<ids>`, one call per run, and only the named units are kept from the answer. The loader never calls contacts, deals, emails or documents, and never writes.
 - The loader fetches a fixed list of unit IDs given on the command line or in a local file, at most 50 per run. It does not list or crawl the account.
 - A failed call (401, 403, 5xx, timeout) stops the run with a clear message and the status code. Nothing is sent to the LLM or to WordPress.
 
@@ -63,7 +63,7 @@ Field mapping, Propstack to input contract:
 | `project.title`, else "Project <project_id>" | `project` | Partly. The documentation shows `project.title` in one example |
 | Tick boxes such as `lift`, `cellar`, `balcony` when `true` | `feature_fields` | No. Not in the documentation; to confirm from a real response |
 
-With `new=1` some fields arrive wrapped as `{"label": ..., "value": ...}`; the loader accepts both forms. If a mapped field is absent in a response, the loader leaves it out and the input contract decides whether the record is valid.
+Some fields can arrive wrapped as `{"label": ..., "value": ...}`; the loader accepts both forms. If a mapped field is absent in a response, the loader leaves it out and the input contract decides whether the record is valid.
 
 ### Pass-through fields
 

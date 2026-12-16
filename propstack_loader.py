@@ -82,13 +82,14 @@ def read_ids(spec):
 def http_get(url, api_key):
     """One GET request. Returns the parsed JSON body."""
     request = urllib.request.Request(url, method="GET",
-                                     headers={"X-API-KEY": api_key, "Accept": "application/json"})
+                                     headers={"X-API-KEY": api_key, "Accept": "application/json",
+                                              "User-Agent": "apartment-finder-loader"})
     with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
 def value(field):
-    """With new=1 Propstack wraps some fields as {"label": ..., "value": ...}. Returns the plain value."""
+    """Propstack can wrap some fields as {"label": ..., "value": ...}. Returns the plain value."""
     if isinstance(field, dict) and "value" in field:
         return field["value"]
     return field
@@ -179,22 +180,28 @@ def load_records(ids, api_key=None, get=http_get, base_url=BASE_URL):
     api_key = (api_key or os.getenv("PROPSTACK_API_KEY") or "").strip().strip("\"'").strip()
     if not api_key:
         raise PropstackError("PROPSTACK_API_KEY is not set")
-    records = []
-    for unit_id in ids:
-        url = f"{base_url}/units/{int(unit_id)}?new=1"
-        try:
-            unit = get(url, api_key)
-        except urllib.error.HTTPError as e:
-            hint = {401: "key not accepted", 403: "key not allowed to read units",
-                    404: "unit not found", 429: "too many requests"}.get(e.code, "request failed")
-            raise PropstackError(f"Propstack answered HTTP {e.code} for unit {unit_id} ({hint})") from None
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
-            raise PropstackError(f"Propstack could not be reached for unit {unit_id} ({type(e).__name__})") from None
-        except ValueError:
-            raise PropstackError(f"Propstack did not answer with JSON for unit {unit_id}") from None
-        if isinstance(unit, dict) and isinstance(unit.get("data"), dict):
-            unit = unit["data"]
-        if not isinstance(unit, dict):
-            raise PropstackError(f"unexpected answer for unit {unit_id}: not a JSON object")
-        records.append(unit_to_record(unit))
-    return records
+    ids = [int(unit_id) for unit_id in ids]
+    # One call to the list address, limited to the named ids. The single-unit address
+    # (/units/<id>) answers 401 for the read-only key, the list address accepts it.
+    url = (f"{base_url}/units?property_ids={','.join(str(i) for i in ids)}"
+           f"&expand=1&archived=-1&per={len(ids)}")
+    try:
+        answer = get(url, api_key)
+    except urllib.error.HTTPError as e:
+        hint = {401: "key not accepted", 403: "key not allowed to read units",
+                404: "address not found", 429: "too many requests"}.get(e.code, "request failed")
+        raise PropstackError(f"Propstack answered HTTP {e.code} ({hint})") from None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise PropstackError(f"Propstack could not be reached ({type(e).__name__})") from None
+    except ValueError:
+        raise PropstackError("Propstack did not answer with JSON") from None
+    units = answer.get("data") if isinstance(answer, dict) else answer
+    if not isinstance(units, list):
+        raise PropstackError("unexpected answer from Propstack: not a list of units")
+    # keep only the units that were asked for, whatever the answer contains
+    by_id = {value(u.get("id")): u for u in units if isinstance(u, dict)}
+    missing = [i for i in ids if i not in by_id]
+    if missing:
+        raise PropstackError(f"Propstack did not return {len(missing)} of {len(ids)} units: "
+                             + ", ".join(str(i) for i in missing))
+    return [unit_to_record(by_id[i]) for i in ids]

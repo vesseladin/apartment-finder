@@ -94,7 +94,7 @@ python app.py --input samples/property_records_local_only.json --destination wor
 - Committed examples and test fixtures use invented or reworded texts. No agency name, project name or street address.
 - The LLM receives the two text fields only. Never send IDs, prices, project names or credentials to the LLM.
 - WordPress means the local test site. Never point `WP_BASE_URL` at a live website.
-- Propstack is read only. The loader sends `GET` requests to the properties endpoint and nothing else. No code in this repository may send `POST`, `PUT`, `PATCH` or `DELETE` to Propstack, or read contacts, deals, emails or documents.
+- Propstack is read only. The loader sends `GET` requests to the units endpoint and nothing else. No code in this repository may send `POST`, `PUT`, `PATCH` or `DELETE` to Propstack, or read contacts, deals, emails or documents.
 - Tests never call Propstack. They use files in `examples/` or recorded, reworded responses.
 
 ## File-change rules
