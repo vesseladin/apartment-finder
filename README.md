@@ -2,6 +2,11 @@
 
 Course project: Project 1, System Contracts and AI Integration.
 
+**Slides, in the browser:**
+
+- [The presentation](https://vesseladin.github.io/apartment-finder/presentation/slides.html): eight slides with six screen recordings. Arrow keys to move, click a video to play it full window, Esc to return.
+- [The project in two minutes](https://vesseladin.github.io/apartment-finder/presentation/two_minutes.html): one slide with use case, problem, who would invest, and the end-to-end flow.
+
 ## Purpose
 
 A property website's apartment finder can only filter on features that exist as database fields. Many features buyers look for, such as underfloor heating, floor-to-ceiling windows or a parking space, are only mentioned in the free-text description. This integration reads each description, has an LLM mark which of twelve fixed features it mentions, checks every answer against the text, and sets the confirmed features as filter tags on the listing in WordPress.
