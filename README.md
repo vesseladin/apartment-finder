@@ -128,6 +128,8 @@ python app.py --source propstack --ids samples/unit_ids_local_only.txt --destina
 | `tools/convert_propstack_export.py` | Turns a Propstack export (kept local in `samples/`) into property records in the input format and checks each against the input contract |
 | `tools/try_text.py` | Demo helper: runs one sentence through the flow with the mock destination and shows what the LLM said and what the code accepted |
 | `presentation/slides.html` | Slides for the project presentation, opened in a browser |
+| `index.html` | Start page of the published site (GitHub Pages): forwards to the presentation |
+| `presentation/two_minutes.html` | One slide: use case, problem, who would invest, end-to-end flow |
 | `presentation/media/` | Screen recordings used in the slides: the end-to-end run with an invented listing, one sentence tried live, three failure cases, and the Propstack run (ids and tags only) |
 | `tools/compare_with_answer_sheet.py` | Compares one run with the hand-made answer sheet: precision, recall and every disagreement |
 | `samples/` | Real listing records, local only, not in the repository |
