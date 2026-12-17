@@ -210,9 +210,89 @@
   .bar button { font: inherit; color: var(--ink); background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 50%;
     width: 4.2vh; height: 4.2vh; padding: 0; cursor: pointer; margin-left: .6vw; }
   .bar button:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---- theme: soft silver, deep navy type, one yellow accent ---- */
+  :root {
+    --bg: #e4e7ef; --card: rgba(255,255,255,.62); --card2: rgba(255,255,255,.78); --line: rgba(255,255,255,.9);
+    --ink: #0a1f5c; --muted: #4a5678; --accent: #0a1f5c; --accent2: #456a82;
+    --yes: #1f7a4d; --partly: #b7791f; --no: #b42318; --hi: #f2d44e;
+    --shadow: 0 .2vh .5vh rgba(24,50,75,.05), 0 2vh 5vh rgba(24,50,75,.12);
+  }
+  html { background: #cfd5e2; }
+  body { background: transparent; }
+  .bgart { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; }
+  h1, h2 { font-weight: 600; letter-spacing: -.025em; color: var(--ink); }
+  h2 { font-size: 5.6vh; }
+  h1 em, h2 em, .punch em { font-style: normal; background: none; -webkit-background-clip: border-box; background-clip: border-box;
+    color: var(--ink); box-shadow: inset 0 -1.5vh 0 var(--hi); }
+  .kicker { color: var(--accent2); }
+  .kicker::before { background: var(--ink); }
+  .box, .sentence, .pick, .stat, .tagkey, .note, table { background: linear-gradient(180deg, var(--card2), var(--card));
+    -webkit-backdrop-filter: blur(1.6vh); backdrop-filter: blur(1.6vh); }
+  code { color: var(--ink); background: rgba(10,31,92,.08); }
+  .qa .q { color: var(--accent2); }
+  .qa .q .n, .pick .n, .limits .n { background: var(--ink); color: #fff; }
+  .qa b.a { font-weight: 650; letter-spacing: -.015em; }
+  .qa p b { color: var(--ink); }
+  .chain i { background: rgba(255,255,255,.7); border-color: rgba(10,31,92,.16); }
+  .chain i.llm { background: var(--hi); border-color: var(--hi); color: var(--ink); }
+  .chain u { color: var(--accent2); }
+  .brand { color: var(--ink); }
+
+  /* ---- silver theme: parts only the main deck has ---- */
+  .ctx { background: rgba(255,255,255,.5); }
+  .chips i { border-color: var(--ink); color: var(--ink); background: rgba(255,255,255,.55); }
+  .badge { color: #fff; }
+  .flow::before { background: linear-gradient(90deg, transparent, rgba(10,31,92,.38) 12%, rgba(10,31,92,.38) 88%, transparent); }
+  .flow::after { background: var(--hi); box-shadow: 0 0 1.2vh .4vh rgba(242,212,78,.95), 0 0 4vh 1vh rgba(242,212,78,.55); }
+  .box.ours { border: 2px solid var(--ink); background: linear-gradient(180deg, #ffffff, #f1f3f9); }
+  .box.ext { border: 2px dashed #b7791f; background: linear-gradient(180deg, #fff8da, #fbeaa3); }
+  @keyframes glow { 0%, 100% { box-shadow: var(--shadow); } 50% { box-shadow: var(--shadow), 0 0 5vh rgba(242,212,78,.9); } }
+  .three li { color: #33405f; }
+  .punch { box-shadow: var(--shadow);
+    background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(90deg, var(--ink), var(--hi)) border-box; }
+  .pick .n, .limits .n, .vote .n, .box .n { background: var(--ink); color: #fff; }
+  .pick.open { border-color: var(--ink); box-shadow: var(--shadow), 0 0 0 .3vh rgba(10,31,92,.22); }
+  .meter { background: rgba(10,31,92,.13); }
+  .meter u { background: var(--ink); }
+  .clip video { box-shadow: 0 0 0 1px rgba(10,31,92,.14), 0 3vh 7vh rgba(24,50,75,.38); }
+  .steps li { background: rgba(255,255,255,.65); }
+  .steps li.now { background: var(--ink); color: #fff; box-shadow: 0 .6vh 2vh rgba(10,31,92,.3); }
+  .clip.big .steps li.now { background: var(--hi); color: var(--ink); }
+  .progress i { background: linear-gradient(90deg, var(--ink), var(--hi)); }
+  .bar button { background: rgba(255,255,255,.65); }
+  .bar button:hover { border-color: var(--ink); color: var(--ink); }
+  .clip.big .tagkey { background: #ffffff; border: 1px solid rgba(10,31,92,.22); -webkit-backdrop-filter: none; backdrop-filter: none; }
 </style>
 </head>
 <body>
+<svg class="bgart" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="bg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b4bdd3"/><stop offset=".5" stop-color="#e3e6ee"/><stop offset="1" stop-color="#9eabc8"/></linearGradient>
+    <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfbfd"/><stop offset=".55" stop-color="#e2e6ee"/><stop offset="1" stop-color="#bcc5d9"/></linearGradient>
+    <linearGradient id="bgB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aab5cf"/><stop offset=".5" stop-color="#dfe3ec"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="bgC" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f6f7fa"/><stop offset="1" stop-color="#a7b3d4"/></linearGradient>
+    <filter id="bgS" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="22" dy="30" stdDeviation="38" flood-color="#42537e" flood-opacity=".42"/></filter>
+    <filter id="bgSoft"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg0)"/>
+  <g filter="url(#bgS)">
+    <path d="M1120 -60 C1010 150 1090 400 1320 490 C1480 552 1650 480 1720 370 L1720 -60 Z" fill="url(#bgB)"/>
+  </g>
+  <g filter="url(#bgS)">
+    <path d="M-120 210 C160 40 560 110 680 340 C790 552 590 830 310 915 C120 970 -60 930 -120 930 Z" fill="url(#bgA)"/>
+  </g>
+  <g filter="url(#bgS)">
+    <path d="M860 960 C950 760 1190 650 1420 695 C1570 724 1670 800 1720 870 L1720 960 Z" fill="url(#bgC)"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" filter="url(#bgSoft)">
+    <path d="M1120 -60 C1010 150 1090 400 1320 490 C1480 552 1650 480 1720 370" stroke-width="2.5" opacity=".85"/>
+    <path d="M-120 210 C160 40 560 110 680 340 C790 552 590 830 310 915" stroke-width="2.5" opacity=".9"/>
+    <path d="M860 960 C950 760 1190 650 1420 695 C1570 724 1670 800 1720 870" stroke-width="2.5" opacity=".8"/>
+    <path d="M1180 -60 C1090 140 1160 350 1350 430 C1490 488 1630 430 1720 320" stroke-width="1.2" opacity=".5"/>
+    <path d="M-120 280 C150 130 500 180 610 370 C705 545 540 780 290 860" stroke-width="1.2" opacity=".55"/>
+  </g>
+</svg>
 
 <section class="slide on">
   <div class="kicker">Project 1 · System contracts and AI integration</div>
