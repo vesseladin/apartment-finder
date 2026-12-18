@@ -263,6 +263,20 @@
   .bar button { background: rgba(255,255,255,.65); }
   .bar button:hover { border-color: var(--ink); color: var(--ink); }
   .clip.big .tagkey { background: #ffffff; border: 1px solid rgba(10,31,92,.22); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* ---- cover slide ---- */
+  .slide.cover { justify-content: center; padding-bottom: 14vh; }
+  .cover h1 { font-size: 11vh; line-height: 1.02; max-width: 14ch; margin: 2.4vh 0 3vh; }
+  .cover .lead { font-size: 3.5vh; max-width: 38ch; margin: 0 0 4.5vh; color: var(--muted); }
+  .cover .chain { display: flex; flex-wrap: wrap; align-items: center; gap: .7vw; font-size: 2.5vh; font-weight: 700; margin: 0 0 6vh;
+    animation: rise .7s .3s both; }
+  .cover .chain i { font-style: normal; padding: .9vh 1.3vw; border-radius: 1.2vh; border: 1px solid rgba(10,31,92,.16);
+    background: rgba(255,255,255,.7); box-shadow: var(--shadow); }
+  .cover .chain i.llm { background: var(--hi); border-color: var(--hi); color: var(--ink); }
+  .cover .chain u { text-decoration: none; color: var(--accent2); }
+  .cover .who { font-size: 2.4vh; color: var(--muted); animation: rise .7s .45s both; }
+  .cover .who b { color: var(--ink); font-weight: 600; }
+  .cover .hint { position: fixed; right: 7vw; bottom: 12vh; font-size: 1.9vh; color: var(--accent2); letter-spacing: .08em;
+    text-transform: uppercase; animation: rise .7s .8s both; }
 </style>
 </head>
 <body>
@@ -294,7 +308,16 @@
   </g>
 </svg>
 
-<section class="slide on">
+<section class="slide cover on">
+  <div class="kicker">Project 1 · System contracts and AI integration</div>
+  <h1>Apartment finder <em>features</em></h1>
+  <p class="lead">Turning free-text property listings into filter tags, with an LLM whose every answer is checked by code.</p>
+  <div class="chain"><i>Property CRM</i><u>→</u><i>code checks</i><u>→</u><i class="llm">LLM</i><u>→</u><i>code checks</i><u>→</u><i>WordPress</i></div>
+  <div class="who"><b>Vessela Dinslage</b> · Ironhack, AI Consulting &amp; Integration · December 2026</div>
+  <div class="hint">Press → to start</div>
+</section>
+
+<section class="slide">
   <div class="kicker">Project 1 · System contracts and AI integration</div>
   <div class="grow">
     <div class="ctx">
@@ -505,8 +528,8 @@
     stopVideos();
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle("on", k === i));
-    document.getElementById("pos").textContent = (i + 1) + " / " + slides.length;
-    document.getElementById("prog").style.width = ((i + 1) / slides.length * 100) + "%";
+    document.getElementById("pos").textContent = i ? i + " / " + (slides.length - 1) : "";
+    document.getElementById("prog").style.width = (i / (slides.length - 1) * 100) + "%";
     slides[i].querySelectorAll("[data-count]").forEach(el => {
       const end = parseInt(el.dataset.count), t0 = performance.now() + 400;
       el.textContent = "0";
@@ -518,7 +541,7 @@
       requestAnimationFrame(tick);
       setTimeout(() => { el.textContent = end; }, 2500);
     });
-    location.hash = i + 1;
+    location.hash = i;
   }
   document.getElementById("prev").onclick = () => show(i - 1);
   document.getElementById("next").onclick = () => show(i + 1);
@@ -533,7 +556,7 @@
     document.querySelectorAll(".pick").forEach(p => p.classList.toggle("open", p === b));
     document.querySelectorAll(".reveal").forEach(r => r.classList.toggle("on", r.id === b.dataset.r));
   });
-  show((parseInt(location.hash.slice(1)) || 1) - 1);
+  show(parseInt(location.hash.slice(1)) || 0);
 </script>
 </body>
 </html>
