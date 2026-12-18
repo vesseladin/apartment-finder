@@ -482,6 +482,7 @@
   <span><button id="prev" aria-label="Previous slide" title="Previous slide (left arrow)">←</button><button id="next" aria-label="Next slide" title="Next slide (right arrow)">→</button></span>
 </div>
 
+<script src="notes.js"></script>
 <script>
   const slides = [...document.querySelectorAll(".slide")];
   let i = 0;
@@ -524,6 +525,51 @@
     document.querySelectorAll("video").forEach(v => v.pause());
     document.querySelectorAll(".clip.big").forEach(c => c.classList.remove("big"));
   }
+  // ---- speaker notes in a second window (press P). The notes come from notes.js, a local file. ----
+  let notesWin = null, talkStart = null;
+  const esc = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function renderNotes() {
+    if (!notesWin || notesWin.closed) return;
+    const all = window.SPEAKER_NOTES || [], n = all[i], next = all[i + 1], d = notesWin.document;
+    d.getElementById("title").textContent = n ? n.title : "Slide " + i;
+    d.getElementById("time").textContent = n ? n.time : "";
+    d.getElementById("lines").innerHTML = n
+      ? n.lines.map(l => l.startsWith("*") ? "<p class='do'>" + esc(l.slice(1).trim()) + "</p>" : "<p>" + esc(l) + "</p>").join("")
+      : "<p class='do'>No notes found. They are read from the file notes.js next to slides.html.</p>";
+    d.getElementById("next").textContent = next ? "Next: " + next.title : "Last slide";
+    notesWin.scrollTo(0, 0);
+  }
+  function tickNotes() {
+    if (!notesWin || notesWin.closed) return;
+    const t = talkStart ? Math.floor((Date.now() - talkStart) / 1000) : 0;
+    notesWin.document.getElementById("clock").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+  }
+  function openNotes() {
+    notesWin = window.open("", "apartment_finder_notes", "width=620,height=820");
+    if (!notesWin) return;
+    const d = notesWin.document;
+    d.open();
+    d.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>Speaker notes</title><style>" +
+      "body{margin:0;padding:22px 26px 40px;font-family:'Segoe UI',system-ui,sans-serif;background:#0f1730;color:#eef1f8;line-height:1.45}" +
+      "header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid #33406a;padding-bottom:10px;margin-bottom:14px}" +
+      "h1{font-size:22px;margin:0;color:#f2d44e}#time{font-size:15px;color:#aab6d6}" +
+      "#clock{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}" +
+      "p{font-size:21px;margin:0 0 14px}p.do{font-size:16px;color:#9fd0ff;font-style:italic}" +
+      "#next{margin-top:22px;padding-top:10px;border-top:1px solid #33406a;font-size:15px;color:#aab6d6}" +
+      "small{display:block;margin-top:10px;font-size:13px;color:#7f8bb0}" +
+      "</style></head><body><header><div><h1 id='title'></h1><div id='time'></div></div><div id='clock' title='Click to reset'>0:00</div></header>" +
+      "<div id='lines'></div><div id='next'></div>" +
+      "<small>Arrow keys work here too. Click the clock to reset it. Only this window shows the notes.</small></body></html>");
+    d.close();
+    d.addEventListener("keydown", e => {
+      if (["ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); show(i + 1); }
+      if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+      if (e.key === "Escape") stopVideos();
+    });
+    d.getElementById("clock").onclick = () => { talkStart = i ? Date.now() : null; tickNotes(); };
+    renderNotes(); tickNotes();
+  }
+  setInterval(tickNotes, 1000);
   function show(n) {
     stopVideos();
     i = Math.max(0, Math.min(slides.length - 1, n));
@@ -542,11 +588,14 @@
       setTimeout(() => { el.textContent = end; }, 2500);
     });
     location.hash = i;
+    if (i && !talkStart) talkStart = Date.now();
+    renderNotes();
   }
   document.getElementById("prev").onclick = () => show(i - 1);
   document.getElementById("next").onclick = () => show(i + 1);
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") stopVideos();
+    if (e.key === "p" || e.key === "P") openNotes();
     if (["ArrowRight", "PageDown"].includes(e.key)) show(i + 1);
     if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
   });
